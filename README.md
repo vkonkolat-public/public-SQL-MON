@@ -78,6 +78,11 @@ sqlite3 database.db < populate.sql
 python wipe_database.py
 ```
 
+7. Tarkista että config.py on olemassa. Esimerkkisisällöksi toimii
+```
+secret_key = "00000000000000000000000000000004"
+```
+
 # Miten tätä käytetään/testataan
 1. Käynnistä serveri komennolla "flask run"
 2. Navigoi osoitteeseen "[http://127.0.0.1:5000]" haluamallasi selaimella

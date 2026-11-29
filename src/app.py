@@ -1,15 +1,16 @@
 from flask import Flask
 from flask import abort, redirect, render_template, request, url_for, session
 
+import secrets
 import config
 import sqlcenter
 from services import (
+    SQLMonService,
+    UserService,
     DuplicateUserError,
     InvalidCredentialsError,
     InvalidMonError,
     InvalidPasswordError,
-    SQLMonService,
-    UserService,
     UnknownUserError,
 )
 
@@ -29,6 +30,10 @@ mon_service = SQLMonService(sql_center)
 def index():
     count = mon_service.record_visit()
     return render_template("lander.html", visit_count=count)
+
+@app.route("/evil_hacker_detected")
+def evil_hacker_detected():
+    return render_template("evil_hacker_detected.html"), 403
 
 @app.route("/404")
 def not_found():
@@ -52,6 +57,8 @@ def login():
 
     session["username"] = username
     session["user_id"] = user_id
+    # NOTE: CSRF token added to session at date 2026-11-19, sweep code for implementation
+    session["csrf_token"] = secrets.token_hex(16)
     return redirect("/frontpage")
 
 @app.route("/registration")
@@ -100,10 +107,10 @@ def increase_mon_stat(mon_id, stat):
 
 #Simple redirect back to the lander page
 # How does this handle multiple sessions?
+# TODO: Mitä jos 'evil hacker' ohjaa toisen käyttäjän tänne?
 @app.route("/logout")
 def logout():
-    session.pop("username", None)
-    session.pop("user_id", None)
+    session.clear()
     return redirect("/")
 
 # Think about how to prevent users from creating crisscrossing mons or faking each other later. CUrrent
@@ -115,6 +122,8 @@ def SQLMON_creation():
 
 @app.route("/create_mon", methods=["POST"])
 def create_mon():
+    if request.form["csrf_token"] != session["csrf_token"]:
+        abort(403)
     if "username" not in session:
         return redirect("/")
     try:
