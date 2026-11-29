@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>{{ mon["mon_name"] }} - SQL-MON</title>
+  <link rel="stylesheet" href="/static/welcome.css">
+</head>
+
+<body>
+  <main class="frontpage">
+    <h1>{{ mon["mon_name"] }}</h1>
+    <h2>SQL-MONin tiedot</h2>
+    <ul>
+      <li>Vimma: {{ mon["vimma"] }}</li>
+      <li>Sisu: {{ mon["sisu"] }}</li>
+      <li>Kesto: {{ mon["kesto"] }}</li>
+    </ul>
+    <section>
+      <h2>Kommentit</h2>
+      {% if comments %}
+        <ul>
+          {% for comment in comments %}
+            <!-- Käytettävyystieteilijä kertoi minulle että bold ja italic ovat menossa ulos ja STRONG on 2026 juttu -->
+            <li><strong>{{ comment["username"] }}:</strong> {{ comment["comment"] }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>Ei vielä kommentteja.</p>
+      {% endif %}
+
+      {% if error %}
+        <p role="alert">{{ error }}</p>
+      {% endif %}
+      <form action="{{ url_for('comment_mon', mon_id=mon['id']) }}" method="post">
+        <label for="comment">Lisää kommentti:</label><br>
+        <textarea id="comment" name="comment" maxlength="500" required></textarea><br>
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <button type="submit">Lähetä kommentti</button>
+      </form>
+    </section>
+    <p><a href="{{ url_for('all_mons') }}">Palaa kaikkien SQL-MONien listaan</a></p>
+    <p><a href="{{ url_for('frontpage') }}">Palaa käyttäjäsivullesi</a></p>
+    <p><a href="{{ url_for('logout') }}">Kirjaudu ulos</a></p>
+  </main>
+</body>
+
+</html>

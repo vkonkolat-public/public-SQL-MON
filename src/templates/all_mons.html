@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Kaikki SQL-MONit</title>
+  <link rel="stylesheet" href="/static/welcome.css">
+</head>
+
+<body>
+  <main class="frontpage">
+    <h1>Kaikki SQL-MONit</h1>
+    <form action="{{ url_for('all_mons') }}" method="get">
+      <label for="q">Hae nimellä tai omistajalla:</label>
+      <input type="search" id="q" name="q" value="{{ search_term }}">
+      <button type="submit">Hae</button>
+    </form>
+
+    {% if mons %}
+      <div class="mon-list">
+        {% for mon in mons %}
+          <div class="mon">
+            <h2>
+              <a href="{{ url_for('mon_detail', mon_id=mon['id']) }}">
+                {{ mon["mon_name"] }}
+              </a>
+            </h2>
+            <p>Omistaja: {{ mon["owner_username"] }}</p>
+            <ul>
+              <li>Vimma: {{ mon["vimma"] }}</li>
+              <li>Sisu: {{ mon["sisu"] }}</li>
+              <li>Kesto: {{ mon["kesto"] }}</li>
+            </ul>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p>SQL-MONeja ei löytynyt.</p>
+    {% endif %}
+
+    <p><a href="{{ url_for('frontpage') }}">Palaa käyttäjäsivullesi</a></p>
+  </main>
+</body>
+
+</html>

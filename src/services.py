@@ -23,6 +23,10 @@ class InvalidMonError(Exception):
     pass
 
 
+class InvalidCommentError(Exception):
+    pass
+
+
 # Services keep application rules separate from SQLCenter's database operations.
 class UserService:
     def __init__(self, sqlcenter):
@@ -57,11 +61,13 @@ class SQLMon:
 
 class SQLMonService:
     # TODO: Move SQLMON statline to a separate class and build everything reliant on the stats from that source.
+    # TODO: The stats are supposed to be in english in the first place, cull the variant who used finnish placeholders
     ALLOWED_STATS = {
         "vimma": "vimma",
         "sisu": "sisu",
         "kesto": "kesto",
     }
+        
 
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
@@ -75,6 +81,17 @@ class SQLMonService:
 
     def get_for_user(self, user_id):
         return self.sqlcenter.get_all_mons_for_user(user_id)
+
+    def search_all(self, search_term=""):
+        return self.sqlcenter.search_all_mons(search_term)
+
+    def leave_comment(self, mon_id, user_id, comment):
+        comment = comment.strip()
+        if not comment or len(comment) > 500:
+            raise InvalidCommentError
+        if not self.sqlcenter.get_mon_data(mon_id):
+            raise InvalidMonError
+        self.sqlcenter.add_comment(mon_id, user_id, comment)
 
     def increase_stat(self, mon_id, user_id, stat):
         column = self.ALLOWED_STATS.get(stat)
@@ -102,7 +119,9 @@ class FightService:
         if not mon1_data or not mon2_data:
             raise InvalidMonError
 
-        # Simple fight logic: sum of stats determines the winner
+        # Sum of stats determines the winner as a test
+        # later on they should be referred to as mon1.["stat"] or get_stat, look up mon class design, finish the fooken SQLMon class
+        # In fact should it be in it's own file?
         mon1_score = mon1_data[0]["vimma"] + mon1_data[0]["sisu"] + mon1_data[0]["kesto"]
         mon2_score = mon2_data[0]["vimma"] + mon2_data[0]["sisu"] + mon2_data[0]["kesto"]
 
@@ -111,4 +130,4 @@ class FightService:
         elif mon2_score > mon1_score:
             return mon2_id
         else:
-            return None  # It's a tie
+            return '''draw'''

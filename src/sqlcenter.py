@@ -57,7 +57,10 @@ class SQLCenter:
     # Mon data operations
     # Keep in mind these are services not data
     def get_mon_data(self, mon_id):
-        return self.db.query("SELECT * FROM mons WHERE id = ?", [mon_id])
+        return self.db.query(
+            f"SELECT {MON_STR} FROM mons WHERE id = ?",
+            [mon_id],
+        )
 
     def get_mon_by_name_and_user(self, mon_name, user_id):
         return self.db.query(
@@ -67,6 +70,20 @@ class SQLCenter:
 
     def get_all_mons_for_user(self, user_id):
         return self.db.query("SELECT * FROM mons WHERE user_id = ?", [user_id])
+
+    def search_all_mons(self, search_term=""):
+        sql = (
+            "SELECT mons.id, mons.mon_name, mons.vimma, mons.sisu, mons.kesto, "
+            "mons.user_id, users.username AS owner_username "
+            "FROM mons JOIN users ON users.id = mons.user_id"
+        )
+        params = []
+        if search_term:
+            sql += " WHERE mons.mon_name LIKE ? OR users.username LIKE ?"
+            search_pattern = f"%{search_term}%"
+            params.extend((search_pattern, search_pattern))
+        sql += " ORDER BY mons.id"
+        return self.db.query(sql, params)
 
     def owns_mon(self, mon_id, user_id):
         result = self.db.query(
@@ -90,6 +107,23 @@ class SQLCenter:
             "INSERT INTO mons (user_id, mon_name, vimma, sisu, kesto) "
             "VALUES (?, ?, ?, ?, ?)",
             [user_id, mon_name, vimma, sisu, kesto],
+        )
+
+    def get_comments_for_mon(self, mon_id):
+        return self.db.query(
+            "SELECT users.username, mon_comments.comment "
+            "FROM mon_comments "
+            "JOIN users ON users.id = mon_comments.user_id "
+            "WHERE mon_comments.mon_id = ? "
+            "ORDER BY mon_comments.id",
+            [mon_id],
+        )
+
+    def add_comment(self, mon_id, user_id, comment):
+        self.db.execute(
+            "INSERT INTO mon_comments (mon_id, user_id, comment) "
+            "VALUES (?, ?, ?)",
+            [mon_id, user_id, comment],
         )
 
     # Be pretty fucking careful with this one, remember to make extra prompt page for any html page referring to his

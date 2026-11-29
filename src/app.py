@@ -8,6 +8,7 @@ from services import (
     SQLMonService,
     UserService,
     DuplicateUserError,
+    InvalidCommentError,
     InvalidCredentialsError,
     InvalidMonError,
     InvalidPasswordError,
@@ -30,7 +31,7 @@ mon_service = SQLMonService(sql_center)
 def handle_exception(error):
     # Log the error, for now just print it.
     print(f"Unexpected error: {error}")
-    return render_template("evil_hacker_detected.html"), 500
+    return render_template("evil_hacker_detected.html", message=error), 500
 
 @app.route("/")
 def index():
@@ -99,15 +100,81 @@ def create_user():
 def frontpage():
     if "username" not in session:
         return redirect("/")
-    users_mons = mon_service.get_for_user(session["user_id"])
-    return render_template("frontpage.html", mons=users_mons)
+    mons = mon_service.get_for_user(session["user_id"])
+    return render_template("frontpage.html", mons=mons)
+
+# Route is the default for this decorator, get and post work too
+# TODO: Are there any routes that need both get and post? If not save space
+@app.get("/mons")
+def all_mons():
+    if "user_id" not in session:
+        return render_template("evil_hacker_detected.html", message="Kusipää yritti tehdä asioita olematta sessiossa.")
+    search_term = request.args.get("q", "").strip()
+    mons = mon_service.search_all(search_term)
+    return render_template(
+        "all_mons.html",
+        mons=mons,
+        search_term=search_term,
+    )
+
+# I'm starting to really shoot myself in the foot by not having a decicated MON class
+# these bloody rows passed around are opaque even if you can refer to them by
+# field types thanks to the record dict magic
+# And so, what they didn't mention (or did they?) is that these nice url rules
+# Can be used to cover huge amount of cases and create specific pages for each instance
+# I'm 90% sure this isn't the real use of these but I'm here to learn about this
+# The meat of the beef is that I can call mons/some_number inside the page and it will
+# fly to the correct page with the help of that, and the id gets passed along
+# TODO: Remove all my personal ramblings from production code
+@app.get("/mons/<int:mon_id>")
+def mon_detail(mon_id):
+    if "user_id" not in session:
+        return redirect("/")
+
+    # TODO: Another case of rows biting my ass
+    rows = sql_center.get_mon_data(mon_id)
+    if not rows:
+        abort(404)
+    return render_template(
+        "mon_detail.html",
+        mon=rows[0],
+        comments=sql_center.get_comments_for_mon(mon_id),
+    )
+
+@app.post("/mons/<int:mon_id>/comments")
+def comment_mon(mon_id):
+    if "user_id" not in session:
+        return redirect("/")
+    if request.form.get("csrf_token") != session.get("csrf_token"):
+        abort(403)
+
+    try:
+        mon_service.leave_comment(
+            mon_id,
+            session["user_id"],
+            request.form.get("comment", ""),
+        )
+    except InvalidCommentError:
+        rows = sql_center.get_mon_data(mon_id)
+        if not rows:
+            abort(404)
+        return render_template(
+            "mon_detail.html",
+            mon=rows[0],
+            comments=sql_center.get_comments_for_mon(mon_id),
+            error="Kommentin tulee olla 1–500 merkkiä pitkä.",
+        ), 400
+    except InvalidMonError:
+        abort(404)
+    return redirect(url_for("mon_detail", mon_id=mon_id))
 
 #TODO: Add a more descriptive way to fail than abort(404)
 @app.post("/mons/<int:mon_id>/increase/<stat>")
 def increase_mon_stat(mon_id, stat):
     if "user_id" not in session:
-        return redirect("/")
+        return render_template("evil_hacker_detected.html", message="Kusipää yritti tehdä asioita olematta sessiossa.")
 
+    # Increase_stat tarkistaa onko moni session käyttäjän omistuksessa ja heittää InvalidMOnError jos ei ole.
     try:
         mon_service.increase_stat(mon_id, session["user_id"], stat)
     except InvalidMonError:
