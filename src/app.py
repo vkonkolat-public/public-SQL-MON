@@ -24,7 +24,13 @@ sql_center = sqlcenter.SQLCenter()
 user_service = UserService(sql_center)
 mon_service = SQLMonService(sql_center)
 
-
+# This should take care of enexpected exceptions 
+# TODO: Add message=error later
+@app.errorhandler(Exception)
+def handle_exception(error):
+    # Log the error, for now just print it.
+    print(f"Unexpected error: {error}")
+    return render_template("evil_hacker_detected.html"), 500
 
 @app.route("/")
 def index():
@@ -81,7 +87,10 @@ def create_user():
             message="VIRHE: salasanat eivät ole samat",
         )
     except DuplicateUserError:
-        return render_template("creation_attempt.html", message="VIRHE: tunnus on jo varattu")
+        return render_template(
+            "creation_attempt.html", 
+            message="VIRHE: tunnus on jo varattu"
+        )
     return render_template("creation_attempt_succesful.html", message="Tunnus luotu.")
 
 # This should be the frontpage for logged in users, set aside from the lander page

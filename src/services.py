@@ -2,7 +2,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from sqlcenter import DuplicateUsernameError
 
-
+# Hook these up to a custom page on app.py or handle at appropriate levels and code points
 class DuplicateUserError(Exception):
     pass
 
@@ -51,6 +51,10 @@ class UserService:
             raise DuplicateUserError from error
 
 
+class SQLMon:
+    # Class representing a single SQL-MON entity on the python side of code WIP
+    pass
+
 class SQLMonService:
     # TODO: Move SQLMON statline to a separate class and build everything reliant on the stats from that source.
     ALLOWED_STATS = {
@@ -85,3 +89,26 @@ class SQLMonService:
         if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):
             raise InvalidMonError
         self.sqlcenter.create_mon_for_user(user_id, mon_name, vimma, sisu, kesto)
+
+class FightService:
+    def __init__(self, sqlcenter):
+        self.sqlcenter = sqlcenter
+
+    # Curren implementation is a placeholder. Clarify the structure of using ids or ojbcets firts 
+    def fight(self, mon1_id, mon2_id):
+        mon1_data = self.sqlcenter.get_mon_data(mon1_id)
+        mon2_data = self.sqlcenter.get_mon_data(mon2_id)
+
+        if not mon1_data or not mon2_data:
+            raise InvalidMonError
+
+        # Simple fight logic: sum of stats determines the winner
+        mon1_score = mon1_data[0]["vimma"] + mon1_data[0]["sisu"] + mon1_data[0]["kesto"]
+        mon2_score = mon2_data[0]["vimma"] + mon2_data[0]["sisu"] + mon2_data[0]["kesto"]
+
+        if mon1_score > mon2_score:
+            return mon1_id
+        elif mon2_score > mon1_score:
+            return mon2_id
+        else:
+            return None  # It's a tie

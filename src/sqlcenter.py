@@ -5,6 +5,13 @@ from pathlib import Path
 # Omat importit
 import db
 
+# TODO: These are subject to change, abstract them now before your drunk next version does something silly
+# TODO: Startthe crusade to replace all the asterisks
+USER_SQL_FIELDS = ("id", "username", "password_hash")
+MON_SQL_FIELDS = ("id", "mon_name", "vimma", "sisu", "kesto", "user_id")
+USER_STR = ", ".join(USER_SQL_FIELDS)
+MON_STR = ", ".join(MON_SQL_FIELDS)
+
 # This class exists solely to give a unique message in a specific case, it certainly goes around
 class DuplicateUsernameError(Exception):
     pass
@@ -18,7 +25,10 @@ class SQLCenter:
 
     # User data operations
     def get_user_data(self, user_id):
-        return self.db.query("SELECT * FROM users WHERE id = ?", [user_id])
+        return self.db.query(
+            f"SELECT {USER_STR} FROM users WHERE id = ?",
+            [user_id],
+        )
 
     def get_user_by_username(self, username):
         return self.db.query(
@@ -45,6 +55,7 @@ class SQLCenter:
         return self.db.query("SELECT COUNT(*) FROM visit_counter")
 
     # Mon data operations
+    # Keep in mind these are services not data
     def get_mon_data(self, mon_id):
         return self.db.query("SELECT * FROM mons WHERE id = ?", [mon_id])
 
