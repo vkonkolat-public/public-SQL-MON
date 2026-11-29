@@ -70,7 +70,7 @@ python populate_database.py
 Tai  suoraan sqlitellä:
 
 ```
-sqlite3 database.db < populate.sql
+sqlite3 database.db < populate_database.sql
 ```
 
 6. Jos jokin menee pieleen (kuten vaikka luot tietokannan vahingossa juurihakemistoon etkä **src** kansioon josta mainittiin pari kohtaa aikaisemmin) tietokannan voi poistaa manuaalisesti tai alustaa uudestaan ajamalla
