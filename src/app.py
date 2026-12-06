@@ -1,3 +1,4 @@
+from functools import wraps
 from flask import Flask
 from flask import abort, redirect, render_template, request, url_for, session
 
@@ -24,6 +25,21 @@ app.secret_key = config.secret_key
 sql_center = sqlcenter.SQLCenter()
 user_service = UserService(sql_center)
 mon_service = SQLMonService(sql_center)
+
+# EXPERIMENTAL: 2026-12-06 DINGLE CHASER
+def require_login(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if "user_id" not in session:
+            return redirect("/")
+        return func(*args, **kwargs)
+
+    return wrapper
+
+################################################
+#            ROUTES AND FLASK STUFF            #
+################################################
+
 
 # This should take care of enexpected exceptions 
 # TODO: Add message=error later
@@ -80,6 +96,8 @@ def create_user():
     password1 = request.form["password1"]
     password2 = request.form["password2"]
 
+    # TODO: Give these a dose of that "flash", update(), get_flashed_messages() magic
+    # to reload the same page or innately show what went wrong
     try:
         user_service.register(username, password1, password2)
     except InvalidCredentialsError:
@@ -96,10 +114,10 @@ def create_user():
 
 # This should be the frontpage for logged in users, set aside from the lander page
 # TODO: Do some magic with teh layout.html tech unlocked earlier. Login/Register/Logout button at one corner and the usual stuff at one side in a colum behind { % if "username" in session % } cajonescaca
+
 @app.route("/frontpage")
+@require_login
 def frontpage():
-    if "username" not in session:
-        return redirect("/")
     mons = mon_service.get_for_user(session["user_id"])
     return render_template("frontpage.html", mons=mons)
 
@@ -127,10 +145,8 @@ def all_mons():
 # fly to the correct page with the help of that, and the id gets passed along
 # TODO: Remove all my personal ramblings from production code
 @app.get("/mons/<int:mon_id>")
+@require_login
 def mon_detail(mon_id):
-    if "user_id" not in session:
-        return redirect("/")
-
     # TODO: Another case of rows biting my ass
     rows = sql_center.get_mon_data(mon_id)
     if not rows:
@@ -142,9 +158,8 @@ def mon_detail(mon_id):
     )
 
 @app.post("/mons/<int:mon_id>/comments")
+@require_login
 def comment_mon(mon_id):
-    if "user_id" not in session:
-        return redirect("/")
     if request.form.get("csrf_token") != session.get("csrf_token"):
         abort(403)
 
@@ -170,9 +185,11 @@ def comment_mon(mon_id):
 
 #TODO: Add a more descriptive way to fail than abort(404)
 @app.post("/mons/<int:mon_id>/increase/<stat>")
+@require_login
 def increase_mon_stat(mon_id, stat):
-    if "user_id" not in session:
-        return render_template("evil_hacker_detected.html", message="Kusipää yritti tehdä asioita olematta sessiossa.")
+    # Porttaa tämä myös wrapperiksi
+    if request.form.get("csrf_token") != session.get("csrf_token"):
+        abort(403)
 
     # Increase_stat tarkistaa onko moni session käyttäjän omistuksessa ja heittää InvalidMOnError jos ei ole.
     try:
@@ -191,17 +208,15 @@ def logout():
 
 # Think about how to prevent users from creating crisscrossing mons or faking each other later. CUrrent
 @app.route("/SQLMON_creation")
+@require_login
 def SQLMON_creation():
-    if "username" not in session:
-        return redirect("/")
     return render_template("SQLMON_creation.html")
 
 @app.route("/create_mon", methods=["POST"])
+@require_login
 def create_mon():
     if request.form["csrf_token"] != session["csrf_token"]:
         abort(403)
-    if "username" not in session:
-        return redirect("/")
     try:
         mon_service.create(
             session["user_id"],

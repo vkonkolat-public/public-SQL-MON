@@ -9,7 +9,7 @@ CREATE TABLE users (
 --three stats for now. Vimma, sisu and kesto roughly translate to ATK, DEF and HP. Integers obviously nothing fancy.
 --Battles between invidual monsters are roughly simple and deterministic for now TODO: look into rand with consistent seed values and seed value storage in fights table
 --in equivalents terms these could be carpets a person is trying to sell online, stats are prices etc.
--- IMPORTANT: Expand to include "VISIBILITY STATUS" that can be set by others and fullfills that one requirement for assignment
+-- IMPORTANT: Expand to include "VISIBILITY STATUS" that can be set by others and fullfills that one requirement for assignment 2026-12-6 remanded "mon_state"
 CREATE TABLE mons (
     id INTEGER PRIMARY KEY,
     mon_name TEXT NOT NULL,
@@ -25,6 +25,8 @@ CREATE TABLE mon_comments (
     user_id INTEGER NOT NULL REFERENCES users ON DELETE CASCADE,
     comment TEXT NOT NULL CHECK (length(trim(comment)) BETWEEN 1 AND 500)
 );
+
+
 
 --user_id references owners of the mons, not the mons themselves
 --optimisation with persistent same combatants indexing?

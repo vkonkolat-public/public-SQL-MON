@@ -5,6 +5,7 @@ html, body {
   place-items: center;
   padding: 20px; /* 20 näin aluksi */
   font-family: 'Impact', sans-serif;
+  font-size: 20pt;
   line-height: 2.0;
   text-align: center;
 }
@@ -22,7 +23,7 @@ h1 {
 }
 
 a {
-  color: white;
+  color: rgb(200, 200, 200);
 }
 
 footer {

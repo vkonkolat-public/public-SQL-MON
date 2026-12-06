@@ -224,5 +224,6 @@ __marimo__/
 
 # Omat jutut
 dev/
+src/tests/*
 *.db
 config.py

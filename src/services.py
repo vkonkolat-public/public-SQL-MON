@@ -1,6 +1,7 @@
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from sqlcenter import DuplicateUsernameError
+from config import MAXIMUM_USERNAME_LENGTH, MAXIMUM_MONNAME_LENGTH, MAXIMUM_COMMENT_LENGTH
 
 # Hook these up to a custom page on app.py or handle at appropriate levels and code points
 class DuplicateUserError(Exception):
@@ -26,6 +27,42 @@ class InvalidMonError(Exception):
 class InvalidCommentError(Exception):
     pass
 
+# Offers a service for validating user input for several categories
+# General input to be extra sure, no whitespaces, no special characters, no emojis, alphanumeric only
+# Usernames are allowed to bo be alphanumeric and underscores
+# passwirds are kind of required to have special characters later in the dev cycles but no whitespace there either
+# Mon names should be alphanumeric but allow spaces like "Mikko the Terrible" or "Mikko the Great 2.0"
+# But the length of the usernames and monsters should be capped. Limits not yet decided, TODO: make a config file to
+# draw these values from.
+
+# Offers a service to validate strings. Gives a clear yes or no in response to a single string
+class ValidationService:
+    def __init__(self, sqlcenter):
+        self.sqlcenter = sqlcenter
+
+    def validate_fight_status(self, status):
+        # TODO: to be implemented. Essentially databasequeries can a mon fight
+        pass
+
+    def validate_username(self, username):
+        if not username or len(username) > MAXIMUM_USERNAME_LENGTH:
+            raise InvalidCredentialsError
+        if not username.isalnum() and "_" not in username:
+            raise InvalidCredentialsError
+        return True
+
+    def validate_mon_name(self, mon_name):
+        if not mon_name or len(mon_name) > MAXIMUM_MONNAME_LENGTH:
+            raise InvalidMonError
+        if not mon_name.replace(" ", "").isalnum():
+            raise InvalidMonError
+        return True
+
+    # TODO: Ehkä laita paikallinen valitus erityistapaukselle että viesti ei voi olla tyjä?
+    def validate_comment(self, comment):
+        if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH:
+            raise InvalidCommentError
+        return True
 
 # Services keep application rules separate from SQLCenter's database operations.
 class UserService:
@@ -57,6 +94,7 @@ class UserService:
 
 class SQLMon:
     # Class representing a single SQL-MON entity on the python side of code WIP
+    # Hey wait a moment, shouldn't this be inside SQLMONservice or in separate file?
     pass
 
 class SQLMonService:
