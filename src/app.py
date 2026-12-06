@@ -36,6 +36,23 @@ def require_login(func):
 
     return wrapper
 
+def csrf_failure_response():
+    return render_template(
+        "evil_hacker_detected.html",
+        message="Invalid CSRF token.",
+    ), 403
+
+
+# Wrapper for csrf validation decorator
+def require_csrf_token(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if request.form.get("csrf_token") != session.get("csrf_token"):
+            return csrf_failure_response()
+        return func(*args, **kwargs)
+
+    return wrapper
+    
 ################################################
 #            ROUTES AND FLASK STUFF            #
 ################################################
@@ -62,6 +79,7 @@ def evil_hacker_detected():
 def not_found():
     return render_template("404.html"), 404
 
+
 @app.errorhandler(404)
 def handle_not_found(error):
     return redirect(url_for("not_found"))
@@ -80,7 +98,6 @@ def login():
 
     session["username"] = username
     session["user_id"] = user_id
-    # NOTE: CSRF token added to session at date 2026-11-19, sweep code for implementation
     session["csrf_token"] = secrets.token_hex(16)
     return redirect("/frontpage")
 
@@ -88,8 +105,7 @@ def login():
 def registration():
     return render_template("registration.html")
 
-# Route for creating a new user.
-# TODO: Check error categories and handling for: existing username, password mismatch, invalid characters, etc. 
+
 @app.route("/create_user", methods=["POST"])
 def create_user():
     username = request.form["username"]
@@ -112,8 +128,6 @@ def create_user():
         )
     return render_template("creation_attempt_succesful.html", message="Tunnus luotu.")
 
-# This should be the frontpage for logged in users, set aside from the lander page
-# TODO: Do some magic with teh layout.html tech unlocked earlier. Login/Register/Logout button at one corner and the usual stuff at one side in a colum behind { % if "username" in session % } cajonescaca
 
 @app.route("/frontpage")
 @require_login
@@ -124,9 +138,8 @@ def frontpage():
 # Route is the default for this decorator, get and post work too
 # TODO: Are there any routes that need both get and post? If not save space
 @app.get("/mons")
+@require_login
 def all_mons():
-    if "user_id" not in session:
-        return render_template("evil_hacker_detected.html", message="Kusipää yritti tehdä asioita olematta sessiossa.")
     search_term = request.args.get("q", "").strip()
     mons = mon_service.search_all(search_term)
     return render_template(
@@ -161,7 +174,7 @@ def mon_detail(mon_id):
 @require_login
 def comment_mon(mon_id):
     if request.form.get("csrf_token") != session.get("csrf_token"):
-        abort(403)
+        return csrf_failure_response()
 
     try:
         mon_service.leave_comment(
@@ -189,7 +202,7 @@ def comment_mon(mon_id):
 def increase_mon_stat(mon_id, stat):
     # Porttaa tämä myös wrapperiksi
     if request.form.get("csrf_token") != session.get("csrf_token"):
-        abort(403)
+        return csrf_failure_response()
 
     # Increase_stat tarkistaa onko moni session käyttäjän omistuksessa ja heittää InvalidMOnError jos ei ole.
     try:
@@ -215,8 +228,8 @@ def SQLMON_creation():
 @app.route("/create_mon", methods=["POST"])
 @require_login
 def create_mon():
-    if request.form["csrf_token"] != session["csrf_token"]:
-        abort(403)
+    if request.form.get("csrf_token") != session.get("csrf_token"):
+        return csrf_failure_response()
     try:
         mon_service.create(
             session["user_id"],

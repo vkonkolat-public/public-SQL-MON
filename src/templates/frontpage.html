@@ -23,18 +23,21 @@
               <li>
                 Vimma: {{ mon["vimma"] }}
                 <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='vimma') }}" method="post" style="display: inline">
+                  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
                   <button type="submit">+</button>
                 </form>
               </li>
               <li>
                 Sisu: {{ mon["sisu"] }}
                 <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='sisu') }}" method="post" style="display: inline">
+                  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
                   <button type="submit">+</button>
                 </form>
               </li>
               <li>
                 Kesto: {{ mon["kesto"] }}
                 <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='kesto') }}" method="post" style="display: inline">
+                  <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
                   <button type="submit">+</button>
                 </form>
               </li>

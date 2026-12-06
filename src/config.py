@@ -3,4 +3,10 @@ secret_key = "00000000000000000000000000000004"
 MAXIMUM_USERNAME_LENGTH = 20
 MAXIMUM_MONNAME_LENGTH = 20
 MAXIMUM_COMMENT_LENGTH = 200 # could be 500 even
+MINIMUM_PASSWORD_LENGTH = 8
 
+ALLOWED_STATS = {
+    "vimma": "vimma",
+    "sisu": "sisu",
+    "kesto": "kesto",
+}

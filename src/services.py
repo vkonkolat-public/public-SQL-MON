@@ -1,7 +1,7 @@
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from sqlcenter import DuplicateUsernameError
-from config import MAXIMUM_USERNAME_LENGTH, MAXIMUM_MONNAME_LENGTH, MAXIMUM_COMMENT_LENGTH
+from config import MAXIMUM_USERNAME_LENGTH, MAXIMUM_MONNAME_LENGTH, MAXIMUM_COMMENT_LENGTH, MINIMUM_PASSWORD_LENGTH, ALLOWED_STATS
 
 # Hook these up to a custom page on app.py or handle at appropriate levels and code points
 class DuplicateUserError(Exception):
@@ -35,7 +35,7 @@ class InvalidCommentError(Exception):
 # But the length of the usernames and monsters should be capped. Limits not yet decided, TODO: make a config file to
 # draw these values from.
 
-# Offers a service to validate strings. Gives a clear yes or no in response to a single string
+# Offers a service to validate strings. Expect either True or an exception.
 class ValidationService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
@@ -47,12 +47,24 @@ class ValidationService:
     def validate_username(self, username):
         if not username or len(username) > MAXIMUM_USERNAME_LENGTH:
             raise InvalidCredentialsError
-        if not username.isalnum() and "_" not in username:
+        if not username.isalnum():
             raise InvalidCredentialsError
         return True
 
+    def validate_password(self, password):
+        # TODO: Implement smartly later
+        # if not password or len(password) < MINUMUM_PASSWORD_LENGTH:
+        #     raise InvalidCredentialsError
+        if " " in password:
+            raise InvalidCredentialsError
+        return True
+
+    # Muistio arvostelijalle: nimen "Mikko the Great 2.0" on ehdottomasti oltava sallittu"
+    # Tapetaan kuitenkin kaikki yritykset joissa on muita erikoismerttekjä kuin välilyönti, piste tai alaviiva ()
     def validate_mon_name(self, mon_name):
         if not mon_name or len(mon_name) > MAXIMUM_MONNAME_LENGTH:
+            raise InvalidMonError
+        if mon_name == "":
             raise InvalidMonError
         if not mon_name.replace(" ", "").isalnum():
             raise InvalidMonError
@@ -68,6 +80,7 @@ class ValidationService:
 class UserService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
+        self.validation_service = ValidationService(sqlcenter)
 
     def authenticate(self, username, password):
         rows = self.sqlcenter.get_user_by_username(username)
@@ -83,11 +96,12 @@ class UserService:
     def register(self, username, password1, password2):
         if password1 != password2:
             raise InvalidCredentialsError
+        self.validation_service.validate_username(username)
+        self.validation_service.validate_password(password1)
 
         password_hash = generate_password_hash(password1)
         try:
             self.sqlcenter.create_user(username, password_hash)
-        # This is.... what? Why does the error class change?
         except DuplicateUsernameError as error:
             raise DuplicateUserError from error
 
@@ -100,11 +114,7 @@ class SQLMon:
 class SQLMonService:
     # TODO: Move SQLMON statline to a separate class and build everything reliant on the stats from that source.
     # TODO: The stats are supposed to be in english in the first place, cull the variant who used finnish placeholders
-    ALLOWED_STATS = {
-        "vimma": "vimma",
-        "sisu": "sisu",
-        "kesto": "kesto",
-    }
+    ALLOWED_STATS = ALLOWED_STATS
         
 
     def __init__(self, sqlcenter):

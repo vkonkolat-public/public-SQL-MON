@@ -13,7 +13,6 @@
 
 - Miten olis toiminnallisuus jossa voitettu moni katoaa? KWAB.
 
-- Välilyönnit pitäisi validoida. Mahdollista esim luoda nimetön käyttäjä --> Self explanatoru
 - Ilmoitukset tulisi näyttää samalla sivulla --> toastit flashit mitkälie samalle sivulle jossa yrittäessä menee pieleen, reload
 - Osaa tekstiä hankala lukea kontrastin takia (voi johtua myös minun näyttöasetuksista) --> Taiteellisesta näkemyksestä ei Mastero luovu mutta hienosäädetään värejä ja fonttia johonkin chillimpään ja murretumpaan. Helppolukuiset oletusfontit google haku?
 - Käyttäjäsivujen tulisi näyttää jotain tilastoja (esim. kuinka monta on luotu jne). --> Work in progress jahka tasitelut saadaan aikaan
