@@ -23,6 +23,9 @@ Juuh elikkäs Etusivu on muodollisesti sellainen varsinaisen lihan sisältävät
     <h1>Tervetuloa SQL-MONIN ihmeelliseen maailmaan!!</h1>
     <p><a href="/registration">Jos olet uusi käyttäjä, voit luoda tunnuksen tästä.</a></p>
     <p>Kirjaudu sisään.... jos uskallat. (Mallikäyttäjä on "Mikko" salasanalla "4") </p>
+    {% for message in get_flashed_messages() %}
+      <p>{{ message }}</p>
+    {% endfor %}
     <form action="/login" method="post">
       <p>
       Tunnus: <br />

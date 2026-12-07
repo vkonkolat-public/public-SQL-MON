@@ -3,6 +3,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from sqlcenter import DuplicateUsernameError
 from config import MAXIMUM_USERNAME_LENGTH, MAXIMUM_MONNAME_LENGTH, MAXIMUM_COMMENT_LENGTH, MINIMUM_PASSWORD_LENGTH, ALLOWED_STATS
 
+
 # Hook these up to a custom page on app.py or handle at appropriate levels and code points
 class DuplicateUserError(Exception):
     pass
@@ -76,7 +77,7 @@ class ValidationService:
             raise InvalidCommentError
         return True
 
-# Services keep application rules separate from SQLCenter's database operations.
+# This service layer exists to keep logic and python out of SQLCenter and SQL out of app layer
 class UserService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
@@ -135,7 +136,7 @@ class SQLMonService:
 
     def leave_comment(self, mon_id, user_id, comment):
         comment = comment.strip()
-        if not comment or len(comment) > 500:
+        if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH: # Validated twice currently
             raise InvalidCommentError
         if not self.sqlcenter.get_mon_data(mon_id):
             raise InvalidMonError

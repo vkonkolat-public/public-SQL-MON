@@ -1,6 +1,6 @@
 from functools import wraps
 from flask import Flask
-from flask import abort, redirect, render_template, request, url_for, session
+from flask import abort, flash, redirect, render_template, request, url_for, session
 
 import secrets
 import config
@@ -12,11 +12,7 @@ from services import (
     InvalidCommentError,
     InvalidCredentialsError,
     InvalidMonError,
-    InvalidPasswordError,
-    UnknownUserError,
 )
-
-
 
 app = Flask(__name__)
 # secret_key = "00000000000000000000000000000004"
@@ -25,6 +21,12 @@ app.secret_key = config.secret_key
 sql_center = sqlcenter.SQLCenter()
 user_service = UserService(sql_center)
 mon_service = SQLMonService(sql_center)
+
+
+
+#################################################
+#     DECORATORS AND APP LEVEL FUNCTIONS        #
+#################################################
 
 # EXPERIMENTAL: 2026-12-06 DINGLE CHASER
 def require_login(func):
@@ -54,22 +56,19 @@ def require_csrf_token(func):
     return wrapper
     
 ################################################
-#            ROUTES AND FLASK STUFF            #
+#                 ERROR HANDLING               #
 ################################################
 
 
 # This should take care of enexpected exceptions 
-# TODO: Add message=error later
 @app.errorhandler(Exception)
 def handle_exception(error):
-    # Log the error, for now just print it.
     print(f"Unexpected error: {error}")
     return render_template("evil_hacker_detected.html", message=error), 500
 
-@app.route("/")
-def index():
-    count = mon_service.record_visit()
-    return render_template("lander.html", visit_count=count)
+@app.errorhandler(404)
+def handle_not_found(error):
+    return redirect(url_for("not_found"))
 
 @app.route("/evil_hacker_detected")
 def evil_hacker_detected():
@@ -79,10 +78,14 @@ def evil_hacker_detected():
 def not_found():
     return render_template("404.html"), 404
 
+################################################
+#         ROUTES AND FLASK STUFF PUBLIC        #
+################################################
 
-@app.errorhandler(404)
-def handle_not_found(error):
-    return redirect(url_for("not_found"))
+@app.route("/")
+def index():
+    count = mon_service.record_visit()
+    return render_template("lander.html", visit_count=count)
 
 @app.route("/login", methods=["POST"])
 def login():
@@ -91,10 +94,9 @@ def login():
 
     try:
         user_id = user_service.authenticate(username, password)
-    except UnknownUserError:
-        return "VIRHE: käyttäjää ei löydy"
-    except InvalidPasswordError:
-        return "VIRHE: väärä tunnus tai salasana"
+    except InvalidCredentialsError:
+        flash("Kirjautuminen epäonnistui. Tarkista tunnus ja salasana.")
+        return redirect(url_for("index"))
 
     session["username"] = username
     session["user_id"] = user_id
@@ -127,6 +129,10 @@ def create_user():
             message="VIRHE: tunnus on jo varattu"
         )
     return render_template("creation_attempt_succesful.html", message="Tunnus luotu.")
+
+################################################
+#         ROUTES AND FLASK STUFF PRIVATE       #
+################################################
 
 
 @app.route("/frontpage")
@@ -182,6 +188,7 @@ def comment_mon(mon_id):
             session["user_id"],
             request.form.get("comment", ""),
         )
+    # TODO: Different way to handle errors than flashing, harmonise
     except InvalidCommentError:
         rows = sql_center.get_mon_data(mon_id)
         if not rows:
@@ -196,11 +203,11 @@ def comment_mon(mon_id):
         abort(404)
     return redirect(url_for("mon_detail", mon_id=mon_id))
 
-#TODO: Add a more descriptive way to fail than abort(404)
+
 @app.post("/mons/<int:mon_id>/increase/<stat>")
 @require_login
 def increase_mon_stat(mon_id, stat):
-    # Porttaa tämä myös wrapperiksi
+    # TODO: Porttaa tämä myös wrapperiksi, muista ainoastaan POST, GET ei ota formia jossa olisi csrf_token
     if request.form.get("csrf_token") != session.get("csrf_token"):
         return csrf_failure_response()
 
@@ -215,11 +222,14 @@ def increase_mon_stat(mon_id, stat):
 # How does this handle multiple sessions?
 # TODO: Mitä jos 'evil hacker' ohjaa toisen käyttäjän tänne?
 @app.route("/logout")
+@require_login
 def logout():
     session.clear()
     return redirect("/")
 
-# Think about how to prevent users from creating crisscrossing mons or faking each other later. CUrrent
+################################################
+#         SQL-MON CREATION LIMBO               #
+################################################
 @app.route("/SQLMON_creation")
 @require_login
 def SQLMON_creation():

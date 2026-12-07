@@ -26,7 +26,12 @@ CREATE TABLE mon_comments (
     comment TEXT NOT NULL CHECK (length(trim(comment)) BETWEEN 1 AND 500)
 );
 
-
+CREATE TABLE mon_state (
+    id INTEGER PRIMARY KEY,
+    mon_id INTEGER NOT NULL REFERENCES mons ON DELETE CASCADE,
+    title TEXT,
+    content TEXT
+);
 
 --user_id references owners of the mons, not the mons themselves
 --optimisation with persistent same combatants indexing?
