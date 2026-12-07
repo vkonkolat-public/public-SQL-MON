@@ -139,10 +139,15 @@ def create_user():
 @require_login
 def frontpage():
     mons = mon_service.get_for_user(session["user_id"])
-    return render_template("frontpage.html", mons=mons)
+    return render_template(
+        "frontpage.html",
+        mons=mons,
+        mon_states=mon_service.ALLOWED_STATES,
+    )
 
 # Route is the default for this decorator, get and post work too
 # TODO: Are there any routes that need both get and post? If not save space
+# Mieti sivutus
 @app.get("/mons")
 @require_login
 def all_mons():
@@ -217,6 +222,24 @@ def increase_mon_stat(mon_id, stat):
     except InvalidMonError:
         abort(404)
     return redirect(url_for("frontpage"))
+
+
+@app.post("/mons/<int:mon_id>/state")
+@require_login
+def set_mon_state(mon_id):
+    if request.form.get("csrf_token") != session.get("csrf_token"):
+        return csrf_failure_response()
+
+    try:
+        mon_service.set_state(
+            mon_id,
+            session["user_id"],
+            request.form.get("state", ""),
+        )
+    except InvalidMonError:
+        abort(404)
+    return redirect(url_for("frontpage"))
+
 
 #Simple redirect back to the lander page
 # How does this handle multiple sessions?

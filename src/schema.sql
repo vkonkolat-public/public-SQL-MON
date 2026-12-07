@@ -1,3 +1,14 @@
+--Alkudroppailu jos tulee tarve alustaa tietokanta kokonaan uudestaan
+
+DROP TABLE IF EXISTS fights;
+DROP TABLE IF EXISTS past_combatants;
+DROP TABLE IF EXISTS mon_state;
+DROP TABLE IF EXISTS mon_comments;
+DROP TABLE IF EXISTS mons;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS visit_counter;
+
+
 --PRAGMA foreign_keys=ON; --enforce foreign key constraints tyyliset hommat hoituvat funktiokutsujen tasolla
 -- NOT NULL seems like a good thing to put in at this level
 CREATE TABLE users (
@@ -19,6 +30,7 @@ CREATE TABLE mons (
     user_id INTEGER REFERENCES users ON DELETE CASCADE
 );
 
+-- I think this is checked on three levels now. Gonna be pain in the ass to c hange it
 CREATE TABLE mon_comments (
     id INTEGER PRIMARY KEY,
     mon_id INTEGER NOT NULL REFERENCES mons ON DELETE CASCADE,
@@ -28,10 +40,20 @@ CREATE TABLE mon_comments (
 
 CREATE TABLE mon_state (
     id INTEGER PRIMARY KEY,
-    mon_id INTEGER NOT NULL REFERENCES mons ON DELETE CASCADE,
+    mon_id INTEGER NOT NULL UNIQUE REFERENCES mons ON DELETE CASCADE,
+    state TEXT NOT NULL DEFAULT 'Ready'
+        CHECK (state IN ('Ready', 'Training', 'Resting')),
     title TEXT,
     content TEXT
 );
+
+--Tämä paha poika on testitriggeri. Kun mon luodaan sille ilmestyy toiseen tauluun rivi jolle on annettu default state
+--Tämä uusi tech pitää tietyt operaatiot tietokantatasolla
+CREATE TRIGGER set_initial_mon_state
+AFTER INSERT ON mons
+BEGIN
+    INSERT INTO mon_state (mon_id) VALUES (NEW.id);
+END;
 
 --user_id references owners of the mons, not the mons themselves
 --optimisation with persistent same combatants indexing?

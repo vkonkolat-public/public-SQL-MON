@@ -1,6 +1,14 @@
 from werkzeug.security import generate_password_hash
 import sqlcenter
 
+
+def has_mon(center, mon_name, user_id):
+    return any(
+        mon["mon_name"] == mon_name
+        for mon in center.get_all_mons_for_user(user_id)
+    )
+
+
 # This script provides an alternative way to populate the database, python makes is way easier to run checks and insert massive
 # amounts of randomised test data
 def create_mikko():
@@ -10,8 +18,7 @@ def create_mikko():
     if result:
         print("Database already populated (at this point with only Mikko)")
         mikko_id = result[0]["id"]
-        result = center.get_mon_by_name_and_user("Pekka", mikko_id)
-        if not result:
+        if not has_mon(center, "Pekka", mikko_id):
             print("Somehow, somehow Mikko exists but his SQL-MON Pekka doesn't. I thought future me would like to know this, t. past you")
         return
 
@@ -35,9 +42,7 @@ def create_mikko():
     center.create_mon_for_user(mikko_id, "Pekka", 20, 15, 100)
 
     # Check if the SQL-MON was created successfully and belongs to Mikko
-    result = center.get_mon_by_name_and_user("Pekka", mikko_id)
-
-    if result:
+    if has_mon(center, "Pekka", mikko_id):
         print("Database populated successfully with user Mikko and SQL-MON Pekka.")
     else:
         print("Något gick fel.")

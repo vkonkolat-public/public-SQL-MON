@@ -6,7 +6,6 @@ from pathlib import Path
 import db
 
 # TODO: These are subject to change, abstract them now before your drunk next version does something silly
-# TODO: Startthe crusade to replace all the asterisks
 USER_SQL_FIELDS = ("id", "username", "password_hash")
 MON_SQL_FIELDS = ("id", "mon_name", "vimma", "sisu", "kesto", "user_id")
 USER_STR = ", ".join(USER_SQL_FIELDS)
@@ -17,7 +16,8 @@ class DuplicateUsernameError(Exception):
     pass
 
 
-# Muistio aivoille: Arvot laitettiin kysymysmerkin kautta. Nyt ne parametrisoidaan pakollisesti jottei joku "ilkeä hacker" korvaa hakuehtoa arvolla "whoCares OR 42==42 [kommentoi loput]"
+# Muistio aivoille: Arvot laitettiin kysymysmerkin kautta. Nyt ne parametrisoidaan pakollisesti 
+# jottei joku "ilkeä hacker" korvaa hakuehtoa arvolla "whoCares OR 42==42 [kommentoi loput]"
 # Jolloin saadaan tyhmistä kyselyistä ulos vaikka SELECT * FROM users WHERE 42==42 [aina totta];
 class SQLCenter:
     def __init__(self):
@@ -62,20 +62,21 @@ class SQLCenter:
             [mon_id],
         )
 
-    def get_mon_by_name_and_user(self, mon_name, user_id):
-        return self.db.query(
-            "SELECT * FROM mons WHERE mon_name = ? AND user_id = ?",
-            [mon_name, user_id],
-        )
 
     def get_all_mons_for_user(self, user_id):
-        return self.db.query("SELECT * FROM mons WHERE user_id = ?", [user_id])
+        return self.db.query(
+            "SELECT mons.*, mon_state.state "
+            "FROM mons JOIN mon_state ON mon_state.mon_id = mons.id "
+            "WHERE mons.user_id = ?",
+            [user_id],
+        )
 
     def search_all_mons(self, search_term=""):
         sql = (
             "SELECT mons.id, mons.mon_name, mons.vimma, mons.sisu, mons.kesto, "
-            "mons.user_id, users.username AS owner_username "
+            "mons.user_id, users.username AS owner_username, mon_state.state "
             "FROM mons JOIN users ON users.id = mons.user_id"
+            " JOIN mon_state ON mon_state.mon_id = mons.id"
         )
         params = []
         if search_term:
@@ -94,11 +95,23 @@ class SQLCenter:
 
     # This is currently increasing by one and exposes some vulnerabilities if the mon doesn't exist
     # Rework later for balnances and such
+    # The logic itself should be moved to service: Get current integer, add one, set new value.
     def increase_mon_stat(self, mon_id, user_id, stat_column):
         self.db.execute(
             f"UPDATE mons SET {stat_column} = COALESCE({stat_column}, 0) + 1 "
             "WHERE id = ? AND user_id = ?",
             [mon_id, user_id],
+        )
+
+    # TODO: Double check the exists clause
+    # Yeah it's on the higher servive layer too. remove before final frontier methinks
+    def update_mon_state(self, mon_id, user_id, state):
+        self.db.execute(
+            "UPDATE mon_state SET state = ? "
+            "WHERE mon_id = ? AND EXISTS ("
+            "SELECT 1 FROM mons WHERE mons.id = mon_state.mon_id AND mons.user_id = ?"
+            ")",
+            [state, mon_id, user_id],
         )
 
     # TODO: Definitely abstract these default stats/fields somehwere
@@ -128,6 +141,7 @@ class SQLCenter:
 
     # Be pretty fucking careful with this one, remember to make extra prompt page for any html page referring to his
     # Sensitive operation. Yeah. The user shouldn't be allowed to call this under any circumstances outside testing or debug mode. 
+    # 2026-12-07 DEPR: But kept around in a blind pursuit of firepower
     def wipe_database(self):
         for sql in (
             "DELETE FROM fights",
@@ -138,7 +152,6 @@ class SQLCenter:
         ):
             self.db.vexecute(sql)
 
-    # TODO: replace this schizobabble with bachelor level code solution later. I don't need path resolving and encoding setting to reading a sqlite database from the same directory.
     def create_schema(self):
         con = self.db.get_connection()
         try:

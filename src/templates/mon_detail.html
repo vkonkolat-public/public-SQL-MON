@@ -21,6 +21,7 @@
         <ul>
           {% for comment in comments %}
             <!-- Käytettävyystieteilijä kertoi minulle että bold ja italic ovat menossa ulos ja STRONG on 2026 juttu -->
+             {#  Jinja-Flask-Kubernetes-DevOps-Cloud-Engineer-Fullstack härpäkkeiden kanssa tulee myös tämä kommentointitapa  #}
             <li><strong>{{ comment["username"] }}:</strong> {{ comment["comment"] }}</li>
           {% endfor %}
         </ul>

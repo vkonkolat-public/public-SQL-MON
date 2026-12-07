@@ -25,10 +25,14 @@
               </a>
             </h2>
             <p>Omistaja: {{ mon["owner_username"] }}</p>
+            <p>Tila: {{ mon["state"] }}</p>
+            {% if mon["state"] == "Ready" and mon["user_id"] != session["user_id"]  %}
+              <a class="challenge-link" href="#">HAASTA!</a>
+            {% endif %}
             <ul>
-              <li>Vimma: {{ mon["vimma"] }}</li>
-              <li>Sisu: {{ mon["sisu"] }}</li>
-              <li>Kesto: {{ mon["kesto"] }}</li>
+              <p>Vimma: {{ mon["vimma"] }}</p>
+              <p>Sisu: {{ mon["sisu"] }}</p>
+              <p>Kesto: {{ mon["kesto"] }}</p>
             </ul>
           </div>
         {% endfor %}

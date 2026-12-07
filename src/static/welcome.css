@@ -53,3 +53,14 @@ footer {
   border: 1px solid gold;
   padding: 0 1rem;
 }
+
+.mon-state-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.challenge-link {
+  color: red;
+}

@@ -36,6 +36,9 @@ class InvalidCommentError(Exception):
 # But the length of the usernames and monsters should be capped. Limits not yet decided, TODO: make a config file to
 # draw these values from.
 
+
+
+
 # Offers a service to validate strings. Expect either True or an exception.
 class ValidationService:
     def __init__(self, sqlcenter):
@@ -77,6 +80,9 @@ class ValidationService:
             raise InvalidCommentError
         return True
 
+
+
+
 # This service layer exists to keep logic and python out of SQLCenter and SQL out of app layer
 class UserService:
     def __init__(self, sqlcenter):
@@ -116,8 +122,8 @@ class SQLMonService:
     # TODO: Move SQLMON statline to a separate class and build everything reliant on the stats from that source.
     # TODO: The stats are supposed to be in english in the first place, cull the variant who used finnish placeholders
     ALLOWED_STATS = ALLOWED_STATS
+    ALLOWED_STATES = ("Ready", "Training", "Resting")
         
-
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
 
@@ -150,11 +156,21 @@ class SQLMonService:
             raise InvalidMonError
         self.sqlcenter.increase_mon_stat(mon_id, user_id, column)
 
+    def set_state(self, mon_id, user_id, state):
+        if state not in self.ALLOWED_STATES:
+            raise InvalidMonError
+        if not self.sqlcenter.owns_mon(mon_id, user_id):
+            raise InvalidMonError
+        self.sqlcenter.update_mon_state(mon_id, user_id, state)
+
     # TODO: Create what? A mon for certain user. Look into this later. Definitely name better
     def create(self, user_id, mon_name, vimma, sisu, kesto):
         if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):
             raise InvalidMonError
         self.sqlcenter.create_mon_for_user(user_id, mon_name, vimma, sisu, kesto)
+
+
+
 
 class FightService:
     def __init__(self, sqlcenter):

@@ -8,7 +8,7 @@ Pieni HTML, Flask ja SQLite -pohjainen pelillistetty taulukoiden luomis- ja vert
 -    Käyttäjä pystyy hallinnoimaan omia SQLmonejaan tai päästämään ne vapaaksi (poistamaan). Käyttäjä näkee sekä itse lisäämänsä että muiden käyttäjien lisäämät SQLmonit.
 -    Käyttäjä pystyy etsimään SQLmoneja niiden ominaisuuksien (WIP), kuten haastevalmiuden, perusteella. Käyttäjä pystyy hakemaan sekä itse lisäämiään että, muiden käyttäjien lisäämiä SQLmoneja.
 -    Sovelluksessa on käyttäjäsivut, jotka näyttävät jokaisesta käyttäjästä tilastoja ja käyttäjän omistamat SQLmonit.
--    Käyttäjän on mahdollista valita SQLmoneilleen erilaisia luokitteluja, kuten lepo, treenaaminen ja haastevalmius
+-    Käyttäjä voi valita omille SQL-MONeilleen luokan Ready, Training tai Resting.
 -    Käyttäjät voivat luoda toisen käyttäjän SQLmonille haasteen omalla SQLmonillaan, kahden SQLmonin väliset kamppailut ovat toissijaisia tietokohteita
 
 
