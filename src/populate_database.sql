@@ -10,6 +10,7 @@ INSERT INTO mons (mon_name, vimma, sisu, kesto, user_id) VALUES ('GIGACHAD', 99,
 
 INSERT INTO mon_comments (mon_id, user_id, comment) VALUES (1, 2, 'Monisi on ihan surkea');
 INSERT INTO mon_comments (mon_id, user_id, comment) VALUES (1, 1, 'EIKÄ OO! APUA APUA ÄITI TESTIMIES KIUSAAAAA~');
+INSERT INTO mon_comments (mon_id, user_id, comment) VALUES (1, 2, 'Kevin Was Always Based');
 
 UPDATE mon_state SET state = 'Ready' WHERE mon_id = 1;
 UPDATE mon_state SET state = 'Ready' WHERE mon_id = 3;
