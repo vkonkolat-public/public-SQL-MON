@@ -59,6 +59,11 @@ footer {
   padding: 0;
 }
 
+.comment-list {
+  list-style: none;
+  padding: 0;
+}
+
 .mon-stat {
   display: flex;
   align-items: center;

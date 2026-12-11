@@ -10,10 +10,14 @@
   <main>
     <h1>Luo uusi SQL-MON</h1>
     <form action="/create_mon" method="post">
-        <p> Anna SQL-MONille nimi joka en enimmillään kahdeksan merkkiä.</p><br />
+        <p> Anna SQL-MONille nimi joka en enimmillään kahdeksan merkkiä ja alfanumeerinen.</p>
+        {% for message in get_flashed_messages() %}
+          <p>{{ message }}</p>
+        {% endfor %}
         <p> Nimi tekstinä ja muut kentät numeroina pliis.</p>
         <label for="mon_name">Nimi:</label>
-        <input type="text" id="mon_name" name="mon_name" maxlength="8" required><br />
+        <input type="text" id="mon_name" name="mon_name" maxlength="8" pattern="[a-zA-Z0-9]+" required><br />
+        <!-- <input type="text" id="onlyletters" name="onlyletters" pattern="[a-zA-Z0-9]+" title="Only letters"> -->
     
         <label for="vimma">Vimma:</label>
         <input type="number" id="vimma" name="vimma" min="1" max="99" required><br />

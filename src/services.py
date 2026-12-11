@@ -22,11 +22,13 @@ class InvalidPasswordError(InvalidCredentialsError):
 class InvalidMonError(Exception):
     pass
 
+class InvalidMonNameError(Exception):
+    pass
 
 class InvalidCommentError(Exception):
     pass
 
-# Offers a service to validate strings. Expect either True or an exception.
+# Offers a service to validate strings.
 class ValidationService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
@@ -36,31 +38,26 @@ class ValidationService:
             raise InvalidCredentialsError
         if not username.isalnum():
             raise InvalidCredentialsError
-        return True
 
     def validate_password(self, password):
         # if not password or len(password) < MINIMUM_PASSWORD_LENGTH:
         #     raise InvalidCredentialsError
         if " " in password:
             raise InvalidCredentialsError
-        return True
 
     def validate_mon_name(self, mon_name):
         if not mon_name or len(mon_name) > MAXIMUM_MONNAME_LENGTH:
-            raise InvalidMonError
+            raise InvalidMonNameError
         if mon_name == "":
-            raise InvalidMonError
+            raise InvalidMonNameError
         if not mon_name.replace(" ", "").isalnum():
-            raise InvalidMonError
-        return True
+            raise InvalidMonNameError
 
     def validate_comment(self, comment):
         if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH:
             raise InvalidCommentError
-        return True
 
 
-# This service layer exists to keep logic and python out of SQLCenter and SQL out of app layer
 class UserService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
@@ -80,6 +77,7 @@ class UserService:
     def register(self, username, password1, password2):
         if password1 != password2:
             raise InvalidCredentialsError
+
         self.validation_service.validate_username(username)
         self.validation_service.validate_password(password1)
 
@@ -90,12 +88,14 @@ class UserService:
             raise DuplicateUserError from error
 
 
+# This service layer exists to keep logic and python out of SQLCenter and SQL out of app layer
 class SQLMonService:
     ALLOWED_STATS = ALLOWED_STATS
     ALLOWED_STATES = ("Ready", "Training", "Resting")
         
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
+        self.validation_service = ValidationService(sqlcenter)
 
     def record_visit(self):
         self.sqlcenter.record_visit()
@@ -111,8 +111,7 @@ class SQLMonService:
 
     def leave_comment(self, mon_id, user_id, comment):
         comment = comment.strip()
-        if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH: 
-            raise InvalidCommentError
+        self.validation_service.validate_comment(comment)
         if not self.sqlcenter.get_mon_data(mon_id):
             raise InvalidMonError
         self.sqlcenter.add_comment(mon_id, user_id, comment)
@@ -136,8 +135,8 @@ class SQLMonService:
     def create(self, user_id, mon_name, vimma, sisu, kesto):
         if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):
             raise InvalidMonError
+        self.validation_service.validate_mon_name(mon_name)
         self.sqlcenter.create_mon_for_user(user_id, mon_name, vimma, sisu, kesto)
-
 
 
 class FightService:
@@ -192,7 +191,6 @@ class FightService:
             raise InvalidMonError
 
         # Sum of stats determines the winner as a test
-
         mon1_score = mon1_data[0]["vimma"] + mon1_data[0]["sisu"] + mon1_data[0]["kesto"]
         mon2_score = mon2_data[0]["vimma"] + mon2_data[0]["sisu"] + mon2_data[0]["kesto"]
 

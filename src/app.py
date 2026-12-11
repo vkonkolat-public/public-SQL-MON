@@ -13,6 +13,7 @@ from services import (
     InvalidCommentError,
     InvalidCredentialsError,
     InvalidMonError,
+    InvalidMonNameError,
 )
 
 app = Flask(__name__)
@@ -300,6 +301,9 @@ def create_mon():
             int(request.form["sisu"]),
             int(request.form["kesto"]),
         )
+    except InvalidMonNameError:
+        flash("VIRHE: Nimi on virheellinen. Sallitut merkit: a-z, A-Z, 0-9 ")
+        return redirect(url_for("SQLMON_creation"))
     except (ValueError, InvalidMonError):
         abort(404)
     return redirect("/frontpage")

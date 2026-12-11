@@ -196,10 +196,8 @@ class SQLCenter:
             "VALUES (?, ?, ?)",
             [mon_id, user_id, comment],
         )
-
-    # Be pretty fucking careful with this one, remember to make extra prompt page for any html page referring to his
-    # Sensitive operation. Yeah. The user shouldn't be allowed to call this under any circumstances outside testing or debug mode. 
-    # 2026-12-07 DEPR: But kept around in a blind pursuit of firepower
+        
+    # Used in testing
     def wipe_database(self):
         for sql in (
             "DELETE FROM fights",
