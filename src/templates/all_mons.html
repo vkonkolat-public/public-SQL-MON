@@ -24,10 +24,10 @@
                 {{ mon["mon_name"] }}
               </a>
             </h2>
-            <p>Omistaja: {{ mon["owner_username"] }}</p>
+            <p>Omistaja: <a href="{{ url_for('user_statistics', user_id=mon['user_id']) }}">{{ mon["owner_username"] }}</a></p>
             <p>Tila: {{ mon["state"] }}</p>
             {% if mon["state"] == "Ready" and mon["user_id"] != session["user_id"]  %}
-              <a class="challenge-link" href="#">HAASTA!</a>
+              <a class="challenge-link" href="{{ url_for('challenge_mon', target_mon_id=mon['id']) }}">HAASTA!</a>
             {% endif %}
             <ul>
               <p>Vimma: {{ mon["vimma"] }}</p>

@@ -14,7 +14,10 @@ DROP TABLE IF EXISTS visit_counter;
 CREATE TABLE users (
     id INTEGER PRIMARY KEY,
     username TEXT UNIQUE NOT NULL,
-    password_hash TEXT NOT NULL
+    password_hash TEXT NOT NULL,
+    wins INTEGER NOT NULL DEFAULT 0,
+    draws INTEGER NOT NULL DEFAULT 0,
+    losses INTEGER NOT NULL DEFAULT 0
 );
 
 --three stats for now. Vimma, sisu and kesto roughly translate to ATK, DEF and HP. Integers obviously nothing fancy.
@@ -41,7 +44,7 @@ CREATE TABLE mon_comments (
 CREATE TABLE mon_state (
     id INTEGER PRIMARY KEY,
     mon_id INTEGER NOT NULL UNIQUE REFERENCES mons ON DELETE CASCADE,
-    state TEXT NOT NULL DEFAULT 'Ready'
+    state TEXT NOT NULL DEFAULT 'Resting'
         CHECK (state IN ('Ready', 'Training', 'Resting')),
     title TEXT,
     content TEXT

@@ -6,6 +6,7 @@ import secrets
 import config
 import sqlcenter
 from services import (
+    FightService,
     SQLMonService,
     UserService,
     DuplicateUserError,
@@ -19,6 +20,7 @@ app.secret_key = config.secret_key
 sql_center = sqlcenter.SQLCenter()
 user_service = UserService(sql_center)
 mon_service = SQLMonService(sql_center)
+fight_service = FightService(sql_center)
 
 
 #################################################
@@ -137,6 +139,13 @@ def frontpage():
         mon_states=mon_service.ALLOWED_STATES,
     )
 
+@app.get("/users/<int:user_id>/statistics")
+def user_statistics(user_id):
+    statistics = sql_center.get_user_statistics(user_id)
+    if statistics is None:
+        abort(404)
+    return render_template("user_statistics.html", statistics=statistics)
+
 # Route is the default for this decorator, get and post work too
 @app.get("/mons")
 @require_login
@@ -159,6 +168,54 @@ def mon_detail(mon_id):
         "mon_detail.html",
         mon=data_of_invidual_mon[0],
         comments=sql_center.get_comments_for_mon(mon_id),
+    )
+
+@app.get("/mons/<int:target_mon_id>/challenge")
+@require_login
+def challenge_mon(target_mon_id):
+    try:
+        target = fight_service.get_challenge_target(
+            target_mon_id,
+            session["user_id"],
+        )
+    except InvalidMonError:
+        abort(404)
+
+    return render_template(
+        "challenge.html",
+        target=target,
+        mons=fight_service.get_ready_mons_for_user(session["user_id"]),
+    )
+
+@app.post("/mons/<int:target_mon_id>/fight")
+@require_login
+@require_csrf_token
+def fight_mon(target_mon_id):
+    challenger_mon_id = request.form.get("challenger_mon_id", type=int)
+    if challenger_mon_id is None:
+        abort(404)
+
+    try:
+        challenger, target, winner_mon_id = fight_service.start_fight(
+            challenger_mon_id,
+            target_mon_id,
+            session["user_id"],
+        )
+    except InvalidMonError:
+        abort(404)
+
+    is_draw = winner_mon_id == "draw"
+    winner_name = None
+    if not is_draw:
+        winner = challenger if winner_mon_id == challenger["id"] else target
+        winner_name = winner["mon_name"]
+
+    return render_template(
+        "fight_result.html",
+        challenger=challenger,
+        target=target,
+        is_draw=is_draw,
+        winner_name=winner_name,
     )
 
 @app.post("/mons/<int:mon_id>/comments")

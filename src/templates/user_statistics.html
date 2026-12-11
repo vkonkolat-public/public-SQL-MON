@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Käyttäjän {{ statistics["username"] }} tilastot</title>
+  <link rel="stylesheet" href="/static/welcome.css">
+</head>
+
+<body>
+  <main class="frontpage">
+    <h1>Käyttäjän {{ statistics["username"] }} tilastot</h1>
+    <ul>
+      <p>Number of MONs: {{ statistics["mon_count"] }}</p>
+      <p>Wins: {{ statistics["wins"] }}</p>
+      <p>Losses: {{ statistics["losses"] }}</p>
+      <p>Draws: {{ statistics["draws"] }}</p>
+    </ul>
+    <p><a href="{{ url_for('frontpage') }}">Takaisin etusivullesi</a></p>
+  </main>
+</body>
+
+</html>

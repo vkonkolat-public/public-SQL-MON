@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Haasta {{ target["mon_name"] }} - SQL-MON</title>
+  <link rel="stylesheet" href="/static/welcome.css">
+</head>
+
+<body>
+  <main class="frontpage">
+    <h1>Haasta {{ target["mon_name"] }}</h1>
+    {% if mons %}
+      <p>Valitse oma Ready-MONisi taisteluun.</p>
+      <form action="{{ url_for('fight_mon', target_mon_id=target['id']) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+        <div class="mon-list">
+          {% for mon in mons %}
+            <label class="mon challenge-choice">
+              <input type="radio" name="challenger_mon_id" value="{{ mon['id'] }}" required>
+              <strong>{{ mon["mon_name"] }}</strong>
+              <p>Vimma: {{ mon["vimma"] }}</p>
+              <p>Sisu: {{ mon["sisu"] }}</p>
+              <p>Kesto: {{ mon["kesto"] }}</p>
+            </label>
+          {% endfor %}
+        </div>
+        <button type="submit">Aloita taistelu</button>
+      </form>
+    {% else %}
+      <p>Sinulla ei ole yhtään Ready-tilassa olevaa MONia, jota voit käyttää haasteeseen.</p>
+      <p><a href="/frontpage">Palaa etusivullesi</a></p>
+    {% endif %}
+  </main>
+</body>
+
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Taistelun tulos - SQL-MON</title>
+  <link rel="stylesheet" href="/static/welcome.css">
+</head>
+
+<body>
+  <main class="frontpage">
+    <h1>Taistelun tulos</h1>
+    <div class="fight-arena">
+      <section class="mon">
+        <h2>{{ challenger["mon_name"] }}</h2>
+        <p>Omistaja: {{ challenger["owner_username"] }}</p>
+        <p>Vimma: {{ challenger["vimma"] }}</p>
+        <p>Sisu: {{ challenger["sisu"] }}</p>
+        <p>Kesto: {{ challenger["kesto"] }}</p>
+      </section>
+
+      <section class="fight-outcome">
+        {% if is_draw %}
+          <h2>TASAPELI</h2>
+        {% else %}
+          <h2>{{ winner_name }} VOITTI</h2>
+        {% endif %}
+        <div class="fight-narrative"></div>
+      </section>
+
+      <section class="mon">
+        <h2>{{ target["mon_name"] }}</h2>
+        <p>Omistaja: {{ target["owner_username"] }}</p>
+        <p>Vimma: {{ target["vimma"] }}</p>
+        <p>Sisu: {{ target["sisu"] }}</p>
+        <p>Kesto: {{ target["kesto"] }}</p>
+      </section>
+    </div>
+    <p><a href="{{ url_for('all_mons') }}">Palaa kaikkien SQL-MONien listaan</a></p>
+    <p><a href="{{ url_for('frontpage') }}">Palaa käyttäjäsivullesi</a></p>
+  </main>
+</body>
+
+</html>

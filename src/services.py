@@ -3,8 +3,6 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from sqlcenter import DuplicateUsernameError
 from config import MAXIMUM_USERNAME_LENGTH, MAXIMUM_MONNAME_LENGTH, MAXIMUM_COMMENT_LENGTH, MINIMUM_PASSWORD_LENGTH, ALLOWED_STATS
 
-
-# Hook these up to a custom page on app.py or handle at appropriate levels and code points
 class DuplicateUserError(Exception):
     pass
 
@@ -28,25 +26,10 @@ class InvalidMonError(Exception):
 class InvalidCommentError(Exception):
     pass
 
-# Offers a service for validating user input for several categories
-# General input to be extra sure, no whitespaces, no special characters, no emojis, alphanumeric only
-# Usernames are allowed to bo be alphanumeric and underscores
-# passwirds are kind of required to have special characters later in the dev cycles but no whitespace there either
-# Mon names should be alphanumeric but allow spaces like "Mikko the Terrible" or "Mikko the Great 2.0"
-# But the length of the usernames and monsters should be capped. Limits not yet decided, TODO: make a config file to
-# draw these values from.
-
-
-
-
 # Offers a service to validate strings. Expect either True or an exception.
 class ValidationService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
-
-    def validate_fight_status(self, status):
-        # TODO: to be implemented. Essentially databasequeries can a mon fight
-        pass
 
     def validate_username(self, username):
         if not username or len(username) > MAXIMUM_USERNAME_LENGTH:
@@ -56,15 +39,12 @@ class ValidationService:
         return True
 
     def validate_password(self, password):
-        # TODO: Implement smartly later
-        # if not password or len(password) < MINUMUM_PASSWORD_LENGTH:
+        # if not password or len(password) < MINIMUM_PASSWORD_LENGTH:
         #     raise InvalidCredentialsError
         if " " in password:
             raise InvalidCredentialsError
         return True
 
-    # Muistio arvostelijalle: nimen "Mikko the Great 2.0" on ehdottomasti oltava sallittu"
-    # Tapetaan kuitenkin kaikki yritykset joissa on muita erikoismerttekjä kuin välilyönti, piste tai alaviiva ()
     def validate_mon_name(self, mon_name):
         if not mon_name or len(mon_name) > MAXIMUM_MONNAME_LENGTH:
             raise InvalidMonError
@@ -74,13 +54,10 @@ class ValidationService:
             raise InvalidMonError
         return True
 
-    # TODO: Ehkä laita paikallinen valitus erityistapaukselle että viesti ei voi olla tyjä?
     def validate_comment(self, comment):
         if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH:
             raise InvalidCommentError
         return True
-
-
 
 
 # This service layer exists to keep logic and python out of SQLCenter and SQL out of app layer
@@ -113,14 +90,7 @@ class UserService:
             raise DuplicateUserError from error
 
 
-class SQLMon:
-    # Class representing a single SQL-MON entity on the python side of code WIP
-    # Hey wait a moment, shouldn't this be inside SQLMONservice or in separate file?
-    pass
-
 class SQLMonService:
-    # TODO: Move SQLMON statline to a separate class and build everything reliant on the stats from that source.
-    # TODO: The stats are supposed to be in english in the first place, cull the variant who used finnish placeholders
     ALLOWED_STATS = ALLOWED_STATS
     ALLOWED_STATES = ("Ready", "Training", "Resting")
         
@@ -131,7 +101,6 @@ class SQLMonService:
         self.sqlcenter.record_visit()
         rows = self.sqlcenter.get_visit_count()
         # Row factory makes it possible to use names instead of indexes:
-        # return int(rows[0]["count"]) if rows else 0
         return int(rows[0][0]) if rows else 0
 
     def get_for_user(self, user_id):
@@ -142,7 +111,7 @@ class SQLMonService:
 
     def leave_comment(self, mon_id, user_id, comment):
         comment = comment.strip()
-        if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH: # Validated twice currently
+        if not comment or len(comment) > MAXIMUM_COMMENT_LENGTH: 
             raise InvalidCommentError
         if not self.sqlcenter.get_mon_data(mon_id):
             raise InvalidMonError
@@ -171,12 +140,50 @@ class SQLMonService:
 
 
 
-
 class FightService:
     def __init__(self, sqlcenter):
         self.sqlcenter = sqlcenter
 
-    # Curren implementation is a placeholder. Clarify the structure of using ids or ojbcets firts 
+    def get_ready_mons_for_user(self, user_id):
+        return self.sqlcenter.get_ready_mons_for_user(user_id)
+
+    def get_challenge_target(self, target_mon_id, challenger_user_id):
+        target = self.sqlcenter.get_mon_with_owner_and_state(target_mon_id)
+        if (
+            target is None
+            or target["user_id"] == challenger_user_id
+            or target["state"] != "Ready"
+        ):
+            raise InvalidMonError
+        return target
+
+    def start_fight(self, challenger_mon_id, target_mon_id, challenger_user_id):
+        challenger = self.sqlcenter.get_mon_with_owner_and_state(challenger_mon_id)
+        target = self.get_challenge_target(target_mon_id, challenger_user_id)
+        if (
+            challenger is None
+            or challenger["user_id"] != challenger_user_id
+            or challenger["state"] != "Ready"
+        ):
+            raise InvalidMonError
+
+        winner_mon_id = self.fight(challenger_mon_id, target_mon_id)
+        if winner_mon_id == "draw":
+            winner_owner_id = "draw"
+        elif winner_mon_id == challenger_mon_id:
+            winner_owner_id = challenger["user_id"]
+        elif winner_mon_id == target_mon_id:
+            winner_owner_id = target["user_id"]
+        else:
+            raise InvalidMonError
+
+        self.sqlcenter.record_battle_result(
+            challenger["user_id"],
+            target["user_id"],
+            winner_owner_id,
+        )
+        return challenger, target, winner_mon_id
+
     def fight(self, mon1_id, mon2_id):
         mon1_data = self.sqlcenter.get_mon_data(mon1_id)
         mon2_data = self.sqlcenter.get_mon_data(mon2_id)
@@ -185,8 +192,7 @@ class FightService:
             raise InvalidMonError
 
         # Sum of stats determines the winner as a test
-        # later on they should be referred to as mon1.["stat"] or get_stat, look up mon class design, finish the fooken SQLMon class
-        # In fact should it be in it's own file?
+
         mon1_score = mon1_data[0]["vimma"] + mon1_data[0]["sisu"] + mon1_data[0]["kesto"]
         mon2_score = mon2_data[0]["vimma"] + mon2_data[0]["sisu"] + mon2_data[0]["kesto"]
 
@@ -195,4 +201,4 @@ class FightService:
         elif mon2_score > mon1_score:
             return mon2_id
         else:
-            return '''draw'''
+            return "draw"

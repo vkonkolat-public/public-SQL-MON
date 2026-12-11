@@ -64,3 +64,26 @@ footer {
 .challenge-link {
   color: red;
 }
+
+.challenge-choice {
+  display: block;
+  cursor: pointer;
+}
+
+.fight-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.fight-narrative {
+  min-height: 4rem;
+  border: 1px dashed gold;
+}
+
+@media (max-width: 800px) {
+  .fight-arena {
+    grid-template-columns: 1fr;
+  }
+}

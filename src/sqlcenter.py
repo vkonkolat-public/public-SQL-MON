@@ -6,7 +6,14 @@ from pathlib import Path
 import db
 
 # TODO: These are subject to change, abstract them now before your drunk next version does something silly
-USER_SQL_FIELDS = ("id", "username", "password_hash")
+USER_SQL_FIELDS = (
+    "id",
+    "username",
+    "password_hash",
+    "wins",
+    "draws",
+    "losses",
+)
 MON_SQL_FIELDS = ("id", "mon_name", "vimma", "sisu", "kesto", "user_id")
 USER_STR = ", ".join(USER_SQL_FIELDS)
 MON_STR = ", ".join(MON_SQL_FIELDS)
@@ -30,11 +37,72 @@ class SQLCenter:
             [user_id],
         )
 
+    def get_user_statistics(self, user_id):
+        rows = self.db.query(
+            "SELECT users.username, COUNT(mons.id) AS mon_count, "
+            "users.wins, users.losses, users.draws "
+            "FROM users LEFT JOIN mons ON mons.user_id = users.id "
+            "WHERE users.id = ? "
+            "GROUP BY users.id",
+            [user_id],
+        )
+        return rows[0] if rows else None
+
     def get_user_by_username(self, username):
         return self.db.query(
             "SELECT id, password_hash FROM users WHERE username = ?",
             [username],
         )
+
+    def get_ready_mons_for_user(self, user_id):
+        return self.db.query(
+            "SELECT mons.id, mons.mon_name, mons.vimma, mons.sisu, mons.kesto, "
+            "mons.user_id, users.username AS owner_username, mon_state.state "
+            "FROM mons "
+            "JOIN users ON users.id = mons.user_id "
+            "JOIN mon_state ON mon_state.mon_id = mons.id "
+            "WHERE mons.user_id = ? AND mon_state.state = 'Ready' "
+            "ORDER BY mons.id",
+            [user_id],
+        )
+
+    def get_mon_with_owner_and_state(self, mon_id):
+        rows = self.db.query(
+            "SELECT mons.id, mons.mon_name, mons.vimma, mons.sisu, mons.kesto, "
+            "mons.user_id, users.username AS owner_username, mon_state.state "
+            "FROM mons "
+            "JOIN users ON users.id = mons.user_id "
+            "JOIN mon_state ON mon_state.mon_id = mons.id "
+            "WHERE mons.id = ?",
+            [mon_id],
+        )
+        return rows[0] if rows else None
+
+    def record_battle_result(self, mon1_owner_id, mon2_owner_id, winner_owner_id):
+        con = self.db.get_connection()
+        try:
+            with con:
+                if winner_owner_id == "draw":
+                    con.execute(
+                        "UPDATE users SET draws = draws + 1 WHERE id IN (?, ?)",
+                        [mon1_owner_id, mon2_owner_id],
+                    )
+                else:
+                    loser_owner_id = (
+                        mon2_owner_id
+                        if winner_owner_id == mon1_owner_id
+                        else mon1_owner_id
+                    )
+                    con.execute(
+                        "UPDATE users SET wins = wins + 1 WHERE id = ?",
+                        [winner_owner_id],
+                    )
+                    con.execute(
+                        "UPDATE users SET losses = losses + 1 WHERE id = ?",
+                        [loser_owner_id],
+                    )
+        finally:
+            con.close()
 
     def create_user(self, username, password_hash):
         try:
