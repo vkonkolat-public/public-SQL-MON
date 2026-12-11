@@ -10,19 +10,19 @@
   <main>
     <h1>Luo uusi SQL-MON</h1>
     <form action="/create_mon" method="post">
-        <p> Anna SQL-MONille nimi joka en enimmillään kahdeksan merkkiä.</p><br>
+        <p> Anna SQL-MONille nimi joka en enimmillään kahdeksan merkkiä.</p><br />
         <p> Nimi tekstinä ja muut kentät numeroina pliis.</p>
         <label for="mon_name">Nimi:</label>
-        <input type="text" id="mon_name" name="mon_name" maxlength="8" required><br><br>
+        <input type="text" id="mon_name" name="mon_name" maxlength="8" required><br />
     
         <label for="vimma">Vimma:</label>
-        <input type="number" id="vimma" name="vimma" min="0" max="99" required><br><br>
+        <input type="number" id="vimma" name="vimma" min="1" max="99" required><br />
     
         <label for="sisu">Sisu:</label>
-        <input type="number" id="sisu" name="sisu" min="0" max="99" required><br><br>
+        <input type="number" id="sisu" name="sisu" min="1" max="99" required><br />
     
         <label for="kesto">Kesto:</label>
-        <input type="number" id="kesto" name="kesto" min="0" max="99" required><br><br>
+        <input type="number" id="kesto" name="kesto" min="1" max="99" required><br />
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     
         <button type="submit">Luo SQL-MON</button>

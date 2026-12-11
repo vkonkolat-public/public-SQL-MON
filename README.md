@@ -79,7 +79,7 @@ secret_key = "00000000000000000000000000000004"
 
 4. Mallitunnuksen nimi on *Mikko* ja salasana *4*, kuten myös *Testimies* ja *4*
 5. Käyttäjän etusivulla pystyy 
-    - tarkastelemaan olemassaolevia SQL-MONeja (tietokohteet) ja pääsee halutessaan tietokohteiden toissijaiset tietokohteet sisältävälle sivulle linkin kautta.
+    - tarkastelemaan olemassaolevia SQL-MONeja (tietokohteet) ja pääsee halutessaan tietokohteiden toissijaiset tietokohteet sisältävälle sivulle nimilinkin kautta.
     - treenaamaan niitä (tietokohteiden muuttaminen) 
     - asettamaan SQL-MONisi toiminnan (luokan asettaminen tietokohteelle)
     - pääsemään käyttäjäkohtaisia tietoja näyttäville sivuille
@@ -88,7 +88,7 @@ secret_key = "00000000000000000000000000000004"
     - Nimen tulisi olla merkkijono ja arvojen positiivisia kokonaislukuja.
     - TEST: Koeta syöttää kykykenttiin jotain ei-numeerista
     - TEST: Koeta lähettää sivulle POST-request johon olet livauttanut merkkijonon pyydettyyn arvoon jonka pitäisi olla numeerinen. Ilmestyykö SQL-MON etusivullesi? Kaatuuko ohjelma?
-    - **Kaikki arvot ovat pohjimmiltaan merkityksettömiä**, ajattele niiden kuvaavan mitä tahansa. Niiden merkitys on yhtä konkreettinen kuin onko fiktiivisen huutokaupatun tavaran hinta 0.99 euroa vai 1000.99 euroa.
+    - **Kaikki arvot ovat pohjimmiltaan merkityksettömiä**, ajattele niiden kuvaavan mitä tahansa. Niiden merkitys on yhtä konkreettinen kuin onko fiktiivisen huutokaupatun tavaran hinta 0.99 euroa vai 1000.99 euroa. Ei tarvitse pohtia mitään niitä asettaessa.
 
 7. Etusivulta löytyy linkki kaikki luodut monit sisältävälle sivulle. 
 Kupletin juoni on yksinkertainen: Jos moni on luotu, "Ready" tilassa ja ei ole sinun omasi, voit haastaa sen taisteluun linkistä.
