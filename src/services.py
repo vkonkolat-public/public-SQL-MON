@@ -132,7 +132,7 @@ class SQLMonService:
             raise InvalidMonError
         self.sqlcenter.update_mon_state(mon_id, user_id, state)
 
-    # TODO: Create what? A mon for certain user. Look into this later. Definitely name better
+    # To clarify, creates a mon
     def create(self, user_id, mon_name, vimma, sisu, kesto):
         if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):
             raise InvalidMonError

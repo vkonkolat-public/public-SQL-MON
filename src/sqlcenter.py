@@ -5,7 +5,6 @@ from pathlib import Path
 # Omat importit
 import db
 
-# TODO: These are subject to change, abstract them now before your drunk next version does something silly
 USER_SQL_FIELDS = (
     "id",
     "username",
@@ -30,7 +29,6 @@ class SQLCenter:
     def __init__(self):
         self.db = db
 
-    # User data operations
     def get_user_data(self, user_id):
         return self.db.query(
             f"SELECT {USER_STR} FROM users WHERE id = ?",
@@ -122,8 +120,6 @@ class SQLCenter:
     def get_visit_count(self):
         return self.db.query("SELECT COUNT(*) FROM visit_counter")
 
-    # Mon data operations
-    # Keep in mind these are services not data
     def get_mon_data(self, mon_id):
         return self.db.query(
             f"SELECT {MON_STR} FROM mons WHERE id = ?",
@@ -161,9 +157,6 @@ class SQLCenter:
         )
         return bool(result)
 
-    # This is currently increasing by one and exposes some vulnerabilities if the mon doesn't exist
-    # Rework later for balnances and such
-    # The logic itself should be moved to service: Get current integer, add one, set new value.
     def increase_mon_stat(self, mon_id, user_id, stat_column):
         self.db.execute(
             f"UPDATE mons SET {stat_column} = COALESCE({stat_column}, 0) + 1 "
@@ -171,8 +164,6 @@ class SQLCenter:
             [mon_id, user_id],
         )
 
-    # TODO: Double check the exists clause
-    # Yeah it's on the higher servive layer too. remove before final frontier methinks
     def update_mon_state(self, mon_id, user_id, state):
         self.db.execute(
             "UPDATE mon_state SET state = ? "
@@ -182,7 +173,6 @@ class SQLCenter:
             [state, mon_id, user_id],
         )
 
-    # TODO: Definitely abstract these default stats/fields somehwere
     def create_mon_for_user(self, user_id, mon_name, vimma, sisu, kesto):
         self.db.execute(
             "INSERT INTO mons (user_id, mon_name, vimma, sisu, kesto) "
@@ -218,7 +208,7 @@ class SQLCenter:
             "DELETE FROM users",
             "DELETE FROM visit_counter",
         ):
-            self.db.vexecute(sql)
+            self.db.execute(sql)
 
     def create_schema(self):
         con = self.db.get_connection()
