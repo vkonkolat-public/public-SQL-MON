@@ -7,6 +7,9 @@
 </head>
 
 <body>
+  {% for message in get_flashed_messages() %}
+    <p>{{ message }}</p>
+  {% endfor %}
   <form action="/create_user" method="post">
     <p>
       Tunnus: <br />

@@ -29,9 +29,9 @@
         <p>Ei vielä kommentteja.</p>
       {% endif %}
 
-      {% if error %}
-        <p role="alert">{{ error }}</p>
-      {% endif %}
+      {% for message in get_flashed_messages() %}
+        <p role="alert">{{ message }}</p>
+      {% endfor %}
       <form action="{{ url_for('comment_mon', mon_id=mon['id']) }}" method="post">
         <label for="comment">Lisää kommentti:</label><br>
         <textarea id="comment" name="comment" maxlength="500" required></textarea><br>

@@ -15,13 +15,10 @@ from services import (
 )
 
 app = Flask(__name__)
-# secret_key = "00000000000000000000000000000004"
-# Toivottavasti kukaan 'evil hacker' ei löydä tätä varhaisesta github commitista. Saar niiden kaiveleminen on kiellettyä.
 app.secret_key = config.secret_key
 sql_center = sqlcenter.SQLCenter()
 user_service = UserService(sql_center)
 mon_service = SQLMonService(sql_center)
-
 
 
 #################################################
@@ -44,8 +41,6 @@ def csrf_failure_response():
         message="Invalid CSRF token.",
     ), 403
 
-
-# Wrapper for csrf validation decorator
 def require_csrf_token(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
@@ -60,7 +55,7 @@ def require_csrf_token(func):
 ################################################
 
 
-# This should take care of enexpected exceptions 
+# This takes care of enexpected exceptions 
 @app.errorhandler(Exception)
 def handle_exception(error):
     print(f"Unexpected error: {error}")
@@ -107,27 +102,24 @@ def login():
 def registration():
     return render_template("registration.html")
 
-
 @app.route("/create_user", methods=["POST"])
 def create_user():
     username = request.form["username"]
     password1 = request.form["password1"]
     password2 = request.form["password2"]
 
-    # TODO: Give these a dose of that "flash", update(), get_flashed_messages() magic
-    # to reload the same page or innately show what went wrong
+    if password1 != password2:
+        flash("VIRHE: salasanat eivät ole samat")
+        return redirect(url_for("registration"))
+
     try:
         user_service.register(username, password1, password2)
     except InvalidCredentialsError:
-        return render_template(
-            "creation_attempt.html",
-            message="VIRHE: salasanat eivät ole samat",
-        )
+        flash("VIRHE: tunnus tai salasana on virheellinen")
+        return redirect(url_for("registration"))
     except DuplicateUserError:
-        return render_template(
-            "creation_attempt.html", 
-            message="VIRHE: tunnus on jo varattu"
-        )
+        flash("VIRHE: tunnus on jo varattu")
+        return redirect(url_for("registration"))
     return render_template("creation_attempt_succesful.html", message="Tunnus luotu.")
 
 ################################################
@@ -146,8 +138,6 @@ def frontpage():
     )
 
 # Route is the default for this decorator, get and post work too
-# TODO: Are there any routes that need both get and post? If not save space
-# Mieti sivutus
 @app.get("/mons")
 @require_login
 def all_mons():
@@ -159,33 +149,22 @@ def all_mons():
         search_term=search_term,
     )
 
-# I'm starting to really shoot myself in the foot by not having a decicated MON class
-# these bloody rows passed around are opaque even if you can refer to them by
-# field types thanks to the record dict magic
-# And so, what they didn't mention (or did they?) is that these nice url rules
-# Can be used to cover huge amount of cases and create specific pages for each instance
-# I'm 90% sure this isn't the real use of these but I'm here to learn about this
-# The meat of the beef is that I can call mons/some_number inside the page and it will
-# fly to the correct page with the help of that, and the id gets passed along
-# TODO: Remove all my personal ramblings from production code
 @app.get("/mons/<int:mon_id>")
 @require_login
 def mon_detail(mon_id):
-    # TODO: Another case of rows biting my ass
-    rows = sql_center.get_mon_data(mon_id)
-    if not rows:
+    data_of_invidual_mon = sql_center.get_mon_data(mon_id)
+    if not data_of_invidual_mon:
         abort(404)
     return render_template(
         "mon_detail.html",
-        mon=rows[0],
+        mon=data_of_invidual_mon[0],
         comments=sql_center.get_comments_for_mon(mon_id),
     )
 
 @app.post("/mons/<int:mon_id>/comments")
 @require_login
+@require_csrf_token
 def comment_mon(mon_id):
-    if request.form.get("csrf_token") != session.get("csrf_token"):
-        return csrf_failure_response()
 
     try:
         mon_service.leave_comment(
@@ -193,16 +172,16 @@ def comment_mon(mon_id):
             session["user_id"],
             request.form.get("comment", ""),
         )
-    # TODO: Different way to handle errors than flashing, harmonise
+
     except InvalidCommentError:
-        rows = sql_center.get_mon_data(mon_id)
-        if not rows:
+        data_of_invidual_mon = sql_center.get_mon_data(mon_id)
+        if not data_of_invidual_mon:
             abort(404)
+        flash("Kommentin tulee olla 1–500 merkkiä pitkä.")
         return render_template(
             "mon_detail.html",
-            mon=rows[0],
+            mon=data_of_invidual_mon[0],
             comments=sql_center.get_comments_for_mon(mon_id),
-            error="Kommentin tulee olla 1–500 merkkiä pitkä.",
         ), 400
     except InvalidMonError:
         abort(404)
@@ -211,12 +190,9 @@ def comment_mon(mon_id):
 
 @app.post("/mons/<int:mon_id>/increase/<stat>")
 @require_login
+@require_csrf_token
 def increase_mon_stat(mon_id, stat):
-    # TODO: Porttaa tämä myös wrapperiksi, muista ainoastaan POST, GET ei ota formia jossa olisi csrf_token
-    if request.form.get("csrf_token") != session.get("csrf_token"):
-        return csrf_failure_response()
 
-    # Increase_stat tarkistaa onko moni session käyttäjän omistuksessa ja heittää InvalidMOnError jos ei ole.
     try:
         mon_service.increase_stat(mon_id, session["user_id"], stat)
     except InvalidMonError:
@@ -226,9 +202,8 @@ def increase_mon_stat(mon_id, stat):
 
 @app.post("/mons/<int:mon_id>/state")
 @require_login
+@require_csrf_token
 def set_mon_state(mon_id):
-    if request.form.get("csrf_token") != session.get("csrf_token"):
-        return csrf_failure_response()
 
     try:
         mon_service.set_state(
@@ -241,9 +216,6 @@ def set_mon_state(mon_id):
     return redirect(url_for("frontpage"))
 
 
-#Simple redirect back to the lander page
-# How does this handle multiple sessions?
-# TODO: Mitä jos 'evil hacker' ohjaa toisen käyttäjän tänne?
 @app.route("/logout")
 @require_login
 def logout():
@@ -260,9 +232,9 @@ def SQLMON_creation():
 
 @app.route("/create_mon", methods=["POST"])
 @require_login
+@require_csrf_token
 def create_mon():
-    if request.form.get("csrf_token") != session.get("csrf_token"):
-        return csrf_failure_response()
+
     try:
         mon_service.create(
             session["user_id"],
