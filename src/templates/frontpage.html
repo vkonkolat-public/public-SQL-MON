@@ -36,24 +36,25 @@
               </select>
               <button type="submit">Aseta tila</button>
             </form>
-            <ul>
-              <li>
-                Vimma: {{ mon["vimma"] }}
-                <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='vimma') }}" method="post" style="display: inline">
+            <!-- Note to brain: recheck CSS style guides -->
+            <ul class="mon-stats">
+              <li class="mon-stat">
+                <span>Vimma: {{ mon["vimma"] }}</span>
+                <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='vimma') }}" method="post">
                   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
                   <button type="submit">+</button>
                 </form>
               </li>
-              <li>
-                Sisu: {{ mon["sisu"] }}
-                <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='sisu') }}" method="post" style="display: inline">
+              <li class="mon-stat">
+                <span>Sisu: {{ mon["sisu"] }}</span>
+                <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='sisu') }}" method="post">
                   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
                   <button type="submit">+</button>
                 </form>
               </li>
-              <li>
-                Kesto: {{ mon["kesto"] }}
-                <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='kesto') }}" method="post" style="display: inline">
+              <li class="mon-stat">
+                <span>Kesto: {{ mon["kesto"] }}</span>
+                <form action="{{ url_for('increase_mon_stat', mon_id=mon['id'], stat='kesto') }}" method="post">
                   <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
                   <button type="submit">+</button>
                 </form>

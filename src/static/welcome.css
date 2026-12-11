@@ -3,7 +3,7 @@ html, body {
   color: gold;
   margin: auto;
   place-items: center;
-  padding: 20px; /* 20 näin aluksi */
+  padding: 20px;
   font-family: 'Impact', sans-serif;
   font-size: 20pt;
   line-height: 2.0;
@@ -54,6 +54,22 @@ footer {
   padding: 0 1rem;
 }
 
+.mon-stats {
+  list-style: none;
+  padding: 0;
+}
+
+.mon-stat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.mon-stat form {
+  margin: 0;
+}
+
 .mon-state-form {
   display: flex;
   flex-direction: column;
@@ -82,6 +98,7 @@ footer {
   border: 1px dashed gold;
 }
 
+/*-- Note to brain: moves the three elements on top of each other if viewport width is small enough --*/
 @media (max-width: 800px) {
   .fight-arena {
     grid-template-columns: 1fr;
