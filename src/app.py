@@ -274,6 +274,19 @@ def set_mon_state(mon_id):
         abort(404)
     return redirect(url_for("frontpage"))
 
+@app.post("/mons/<int:mon_id>/delete")
+@require_login
+@require_csrf_token
+def delete_mon(mon_id):
+    try:
+        mon_service.delete(mon_id, session["user_id"])
+    except InvalidMonError as error:
+        return render_template(
+            "evil_hacker_detected.html",
+            message=str(error),
+        ), 403
+    return redirect(url_for("frontpage"))
+
 
 @app.route("/logout")
 @require_login

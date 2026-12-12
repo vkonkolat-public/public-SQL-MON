@@ -60,6 +60,14 @@
                 </form>
               </li>
             </ul>
+            <form
+              class="mon-delete-form"
+              action="{{ url_for('delete_mon', mon_id=mon['id']) }}"
+              method="post"
+            >
+              <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}">
+              <button type="submit">Poista SQL-MON</button>
+            </form>
           </div>
         {% endfor %}
       </div>

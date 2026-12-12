@@ -131,6 +131,10 @@ class SQLMonService:
             raise InvalidMonError
         self.sqlcenter.update_mon_state(mon_id, user_id, state)
 
+    def delete(self, mon_id, user_id):
+        if not self.sqlcenter.delete_mon_for_user(mon_id, user_id):
+            raise InvalidMonError("SQL-MONia ei löydy tai se ei kuulu sinulle.")
+
     # To clarify, creates a mon
     def create(self, user_id, mon_name, vimma, sisu, kesto):
         if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):

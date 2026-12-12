@@ -1,8 +1,6 @@
-# Sisäänrakennetut kirjastot
 import sqlite3
 from pathlib import Path
 
-# Omat importit
 import db
 
 USER_SQL_FIELDS = (
@@ -22,9 +20,6 @@ class DuplicateUsernameError(Exception):
     pass
 
 
-# Muistio aivoille: Arvot laitettiin kysymysmerkin kautta. Nyt ne parametrisoidaan pakollisesti 
-# jottei joku "ilkeä hacker" korvaa hakuehtoa arvolla "whoCares OR 42==42 [kommentoi loput]"
-# Jolloin saadaan tyhmistä kyselyistä ulos vaikka SELECT * FROM users WHERE 42==42 [aina totta];
 class SQLCenter:
     def __init__(self):
         self.db = db
@@ -135,20 +130,18 @@ class SQLCenter:
             [user_id],
         )
 
+    # "%"" function as SQL wildcards
     def search_all_mons(self, search_term=""):
-        sql = (
+        search_pattern = "%" + search_term + "%"
+        return self.db.query(
             "SELECT mons.id, mons.mon_name, mons.vimma, mons.sisu, mons.kesto, "
             "mons.user_id, users.username AS owner_username, mon_state.state "
-            "FROM mons JOIN users ON users.id = mons.user_id"
-            " JOIN mon_state ON mon_state.mon_id = mons.id"
+            "FROM mons JOIN users ON users.id = mons.user_id "
+            "JOIN mon_state ON mon_state.mon_id = mons.id "
+            "WHERE mons.mon_name LIKE ? OR users.username LIKE ? "
+            "ORDER BY mons.id",
+            [search_pattern, search_pattern],
         )
-        params = []
-        if search_term:
-            sql += " WHERE mons.mon_name LIKE ? OR users.username LIKE ?"
-            search_pattern = f"%{search_term}%"
-            params.extend((search_pattern, search_pattern))
-        sql += " ORDER BY mons.id"
-        return self.db.query(sql, params)
 
     def owns_mon(self, mon_id, user_id):
         result = self.db.query(
@@ -156,6 +149,18 @@ class SQLCenter:
             [mon_id, user_id],
         )
         return bool(result)
+
+    def delete_mon_for_user(self, mon_id, user_id):
+        con = self.db.get_connection()
+        try:
+            with con:
+                cursor = con.execute(
+                    "DELETE FROM mons WHERE id = ? AND user_id = ?",
+                    [mon_id, user_id],
+                )
+            return cursor.rowcount == 1
+        finally:
+            con.close()
 
     def increase_mon_stat(self, mon_id, user_id, stat_column):
         self.db.execute(
