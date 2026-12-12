@@ -96,21 +96,22 @@ footer {
   gap: 2rem;
 }
 
+.lander-login-prompt {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  justify-self: center;
+  width: 100%;
+  max-width: 15rem;
+  margin: 0;
+}
+
 .lander-login-form {
   grid-column: 2;
   grid-row: 1;
   justify-self: center;
   margin: 0;
   text-align: center;
-}
-
-.lander-login-prompt {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: end;
-  width: 100%;
-  max-width: 15rem;
-  margin: 0;
 }
 
 .instruction-box {
