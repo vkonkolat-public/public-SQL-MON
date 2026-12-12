@@ -9,7 +9,6 @@ html, body {
   line-height: 2.0;
   text-align: center;
 }
-/* Full disclosure: Tämä CSS on kehitetty yhdessä toisen ihmisen kanssa */
 
 body {
   display: flex;

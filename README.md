@@ -85,7 +85,7 @@ secret_key = "00000000000000000000000000000004"
     - pääsemään käyttäjäkohtaisia tietoja näyttäville sivuille
     - pääsemään kaikki tietokannan pääasialliset kohteet
 6. Etusivulla on myös linkki uuden SQL-MONin luomiseen (tietokohteen lisääminen)
-    - Nimen tulisi olla merkkijono ja arvojen positiivisia kokonaislukuja.
+    - Nimen tulee olla enintään 16 merkkiä pitkä merkkijono ja arvojen positiivisia kokonaislukuja.
     - TEST: Koeta syöttää kykykenttiin jotain ei-numeerista
     - TEST: Koeta lähettää sivulle POST-request johon olet livauttanut merkkijonon pyydettyyn arvoon jonka pitäisi olla numeerinen. Ilmestyykö SQL-MON etusivullesi? Kaatuuko ohjelma?
     - **Kaikki arvot ovat pohjimmiltaan merkityksettömiä**, ajattele niiden kuvaavan mitä tahansa. Niiden merkitys on yhtä konkreettinen kuin onko fiktiivisen huutokaupatun tavaran hinta 0.99 euroa vai 1000.99 euroa. Ei tarvitse pohtia mitään niitä asettaessa.

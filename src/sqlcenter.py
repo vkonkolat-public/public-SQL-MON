@@ -130,6 +130,13 @@ class SQLCenter:
             [user_id],
         )
 
+    def get_mon_for_user(self, mon_id, user_id):
+        rows = self.db.query(
+            f"SELECT {MON_STR} FROM mons WHERE id = ? AND user_id = ?",
+            [mon_id, user_id],
+        )
+        return rows[0] if rows else None
+
     # "%"" function as SQL wildcards
     def search_all_mons(self, search_term=""):
         search_pattern = "%" + search_term + "%"
@@ -184,6 +191,19 @@ class SQLCenter:
             "VALUES (?, ?, ?, ?, ?)",
             [user_id, mon_name, vimma, sisu, kesto],
         )
+
+    def update_mon_for_user(self, mon_id, user_id, mon_name, vimma, sisu, kesto):
+        con = self.db.get_connection()
+        try:
+            with con:
+                cursor = con.execute(
+                    "UPDATE mons SET mon_name = ?, vimma = ?, sisu = ?, kesto = ? "
+                    "WHERE id = ? AND user_id = ?",
+                    [mon_name, vimma, sisu, kesto, mon_id, user_id],
+                )
+            return cursor.rowcount == 1
+        finally:
+            con.close()
 
     def get_comments_for_mon(self, mon_id):
         return self.db.query(

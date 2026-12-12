@@ -287,6 +287,46 @@ def delete_mon(mon_id):
         ), 403
     return redirect(url_for("frontpage"))
 
+@app.get("/mons/<int:mon_id>/edit")
+@require_login
+def edit_mon(mon_id):
+    try:
+        mon = mon_service.get_owned_mon(mon_id, session["user_id"])
+    except InvalidMonError as error:
+        return render_template(
+            "evil_hacker_detected.html",
+            message=str(error),
+        ), 403
+    return render_template("SQLMON_creation.html", mon=mon)
+
+@app.post("/mons/<int:mon_id>/edit")
+@require_login
+@require_csrf_token
+def update_mon(mon_id):
+    try:
+        mon_service.update(
+            mon_id,
+            session["user_id"],
+            request.form["mon_name"],
+            int(request.form["vimma"]),
+            int(request.form["sisu"]),
+            int(request.form["kesto"]),
+        )
+    except InvalidMonNameError:
+        flash("VIRHE: Nimi on virheellinen. Sallitut merkit: a-z, A-Z, 0-9 ")
+        return redirect(url_for("edit_mon", mon_id=mon_id))
+    except InvalidMonError as error:
+        return render_template(
+            "evil_hacker_detected.html",
+            message=str(error),
+        ), 403
+    except ValueError:
+        return render_template(
+            "evil_hacker_detected.html",
+            message="Vimma-, Sisu- ja Kesto-arvojen tulee olla kokonaislukuja.",
+        ), 400
+    return redirect(url_for("frontpage"))
+
 
 @app.route("/logout")
 @require_login
@@ -300,7 +340,7 @@ def logout():
 @app.route("/SQLMON_creation")
 @require_login
 def SQLMON_creation():
-    return render_template("SQLMON_creation.html")
+    return render_template("SQLMON_creation.html", mon=None)
 
 @app.route("/create_mon", methods=["POST"])
 @require_login

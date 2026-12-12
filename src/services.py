@@ -135,12 +135,33 @@ class SQLMonService:
         if not self.sqlcenter.delete_mon_for_user(mon_id, user_id):
             raise InvalidMonError("SQL-MONia ei löydy tai se ei kuulu sinulle.")
 
+    def get_owned_mon(self, mon_id, user_id):
+        mon = self.sqlcenter.get_mon_for_user(mon_id, user_id)
+        if mon is None:
+            raise InvalidMonError("SQL-MONia ei löydy tai se ei kuulu sinulle.")
+        return mon
+
+    def update(self, mon_id, user_id, mon_name, vimma, sisu, kesto):
+        self._validate_mon(mon_name, vimma, sisu, kesto)
+        if not self.sqlcenter.update_mon_for_user(
+            mon_id,
+            user_id,
+            mon_name,
+            vimma,
+            sisu,
+            kesto,
+        ):
+            raise InvalidMonError("SQL-MONia ei löydy tai se ei kuulu sinulle.")
+
     # To clarify, creates a mon
     def create(self, user_id, mon_name, vimma, sisu, kesto):
-        if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):
-            raise InvalidMonError
-        self.validation_service.validate_mon_name(mon_name)
+        self._validate_mon(mon_name, vimma, sisu, kesto)
         self.sqlcenter.create_mon_for_user(user_id, mon_name, vimma, sisu, kesto)
+
+    def _validate_mon(self, mon_name, vimma, sisu, kesto):
+        if not mon_name or any(value < 0 for value in (vimma, sisu, kesto)):
+            raise InvalidMonError("SQL-MONin arvot eivät kelpaa.")
+        self.validation_service.validate_mon_name(mon_name)
 
 
 class FightService:

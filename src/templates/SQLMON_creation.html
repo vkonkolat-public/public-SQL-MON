@@ -2,38 +2,42 @@
 <html>
 
 <head>
-    <title>Luo uusi SQL-MON</title>
+    <title>{% if mon %}Muokkaa SQL-MONia{% else %}Luo uusi SQL-MON{% endif %}</title>
     <link rel="stylesheet" href="/static/welcome.css">
 </head>
 
 <body>
   <main>
-    <h1>Luo uusi SQL-MON</h1>
+    <h1>{% if mon %}Muokkaa SQL-MONia{% else %}Luo uusi SQL-MON{% endif %}</h1>
     <div class="instruction-box creation-instructions">
-        <p>Valitse SQL-MONille enintään kahdeksan merkkiä pitkä nimi. Käytä vain kirjaimia ja numeroita.</p>
+        <p>Valitse SQL-MONille enintään kuusitoista merkkiä pitkä nimi. Käytä vain kirjaimia ja numeroita ilman välilyöntejä.</p>
         <p>Anna Vimma-, Sisu- ja Kesto-arvoiksi kokonaisluvut väliltä 1–99.</p>
-        <p>Täytä kaikki kentät ja paina “Luo SQL-MON” luodaksesi uuden SQL-MONin.</p>
+        <p>Täytä kaikki kentät ja paina “{% if mon %}Tallenna muutokset{% else %}Luo SQL-MON{% endif %}”.</p>
         <p>Vimma, Sisu ja Kesto kuvastavat suomalaisia perusarvoja. Jos et ymmärrä termejä olet ns. "Out of Luck".</p>
     </div>
-    <form class="creation-form" action="/create_mon" method="post">
+    <form
+      class="creation-form"
+      action="{% if mon %}{{ url_for('update_mon', mon_id=mon['id']) }}{% else %}{{ url_for('create_mon') }}{% endif %}"
+      method="post"
+    >
         {% for message in get_flashed_messages() %}
           <p>{{ message }}</p>
         {% endfor %}
         <label for="mon_name">Nimi:</label>
-        <input type="text" id="mon_name" name="mon_name" maxlength="8" pattern="[a-zA-Z0-9]+" required><br />
+        <input type="text" id="mon_name" name="mon_name" maxlength="16" pattern="[a-zA-Z0-9]+" value="{{ mon['mon_name'] if mon else '' }}" required><br />
         <!-- <input type="text" id="onlyletters" name="onlyletters" pattern="[a-zA-Z0-9]+" title="Only letters"> -->
     
         <label for="vimma">Vimma:</label>
-        <input type="number" id="vimma" name="vimma" min="1" max="99" required><br />
+        <input type="number" id="vimma" name="vimma" min="1" max="99" value="{{ mon['vimma'] if mon else '' }}" required><br />
     
         <label for="sisu">Sisu:</label>
-        <input type="number" id="sisu" name="sisu" min="1" max="99" required><br />
+        <input type="number" id="sisu" name="sisu" min="1" max="99" value="{{ mon['sisu'] if mon else '' }}" required><br />
     
         <label for="kesto">Kesto:</label>
-        <input type="number" id="kesto" name="kesto" min="1" max="99" required><br />
+        <input type="number" id="kesto" name="kesto" min="1" max="99" value="{{ mon['kesto'] if mon else '' }}" required><br />
         <input type="hidden" name="csrf_token" value="{{ session.csrf_token }}" />
     
-        <button type="submit">Luo SQL-MON</button>
+        <button type="submit">{% if mon %}Tallenna muutokset{% else %}Luo SQL-MON{% endif %}</button>
     </form>
     <p class="creation-return"><a href="/frontpage">Palaa käyttäjäsivullesi</a></p>
   </main>
