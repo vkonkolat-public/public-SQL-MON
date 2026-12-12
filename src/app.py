@@ -287,6 +287,41 @@ def delete_mon(mon_id):
         ), 403
     return redirect(url_for("frontpage"))
 
+@app.route("/logout")
+@require_login
+def logout():
+    session.clear()
+    return redirect("/")
+
+################################################
+#       SQL-MON CREATION/EDITING LIMBO         #
+################################################
+@app.route("/SQLMON_creation")
+@require_login
+def SQLMON_creation():
+    return render_template("SQLMON_creation.html", mon=None)
+
+@app.route("/create_mon", methods=["POST"])
+@require_login
+@require_csrf_token
+def create_mon():
+
+    try:
+        mon_service.create(
+            session["user_id"],
+            request.form["mon_name"],
+            int(request.form["vimma"]),
+            int(request.form["sisu"]),
+            int(request.form["kesto"]),
+        )
+    except InvalidMonNameError:
+        flash("VIRHE: Nimi on virheellinen. Sallitut merkit: a-z, A-Z, 0-9 ")
+        return redirect(url_for("SQLMON_creation"))
+    except (ValueError, InvalidMonError):
+        abort(404)
+    return redirect("/frontpage")
+
+
 @app.get("/mons/<int:mon_id>/edit")
 @require_login
 def edit_mon(mon_id):
@@ -326,38 +361,3 @@ def update_mon(mon_id):
             message="Vimma-, Sisu- ja Kesto-arvojen tulee olla kokonaislukuja.",
         ), 400
     return redirect(url_for("frontpage"))
-
-
-@app.route("/logout")
-@require_login
-def logout():
-    session.clear()
-    return redirect("/")
-
-################################################
-#         SQL-MON CREATION LIMBO               #
-################################################
-@app.route("/SQLMON_creation")
-@require_login
-def SQLMON_creation():
-    return render_template("SQLMON_creation.html", mon=None)
-
-@app.route("/create_mon", methods=["POST"])
-@require_login
-@require_csrf_token
-def create_mon():
-
-    try:
-        mon_service.create(
-            session["user_id"],
-            request.form["mon_name"],
-            int(request.form["vimma"]),
-            int(request.form["sisu"]),
-            int(request.form["kesto"]),
-        )
-    except InvalidMonNameError:
-        flash("VIRHE: Nimi on virheellinen. Sallitut merkit: a-z, A-Z, 0-9 ")
-        return redirect(url_for("SQLMON_creation"))
-    except (ValueError, InvalidMonError):
-        abort(404)
-    return redirect("/frontpage")
