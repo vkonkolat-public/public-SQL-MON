@@ -37,8 +37,6 @@ footer {
   text-align: center;
 }
 
-/* New additions */
-
 .frontpage {
   width: 100%;
 }
@@ -91,6 +89,58 @@ footer {
   cursor: pointer;
 }
 
+.lander-login-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: 2rem;
+}
+
+.lander-login-form {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  margin: 0;
+  text-align: center;
+}
+
+.lander-login-prompt {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: end;
+  width: 100%;
+  max-width: 15rem;
+  margin: 0;
+}
+
+.instruction-box {
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px dashed gold;
+  font-size: 18px;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.creation-instructions {
+  float: left;
+  width: 15rem;
+  margin: 0 2rem 1rem 0;
+}
+
+.creation-instructions p {
+  margin: 0 0 0.75rem;
+}
+
+.creation-form {
+  margin-left: 17rem;
+}
+
+/* Recheck floats*/
+.creation-return {
+  clear: both;
+}
+
 .fight-arena {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(14rem, 1fr) minmax(0, 1fr);
@@ -103,9 +153,24 @@ footer {
   border: 1px dashed gold;
 }
 
-/*-- Note to brain: moves the three elements on top of each other if viewport width is small enough --*/
+/*-- 
+Note to brain: Shuffles things around in smaller viewports 
+Will be absolutely crucial for real work in smartphone age
+--*/
 @media (max-width: 800px) {
   .fight-arena {
     grid-template-columns: 1fr;
+  }
+
+  .lander-login-form {
+    margin: 0 auto 1rem;
+  }
+
+  .lander-login-layout {
+    display: block;
+  }
+
+  .lander-login-prompt {
+    margin: 0 auto;
   }
 }

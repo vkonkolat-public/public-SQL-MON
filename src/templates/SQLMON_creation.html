@@ -9,12 +9,16 @@
 <body>
   <main>
     <h1>Luo uusi SQL-MON</h1>
-    <form action="/create_mon" method="post">
-        <p> Anna SQL-MONille nimi joka en enimmillään kahdeksan merkkiä ja alfanumeerinen.</p>
+    <div class="instruction-box creation-instructions">
+        <p>Valitse SQL-MONille enintään kahdeksan merkkiä pitkä nimi. Käytä vain kirjaimia ja numeroita.</p>
+        <p>Anna Vimma-, Sisu- ja Kesto-arvoiksi kokonaisluvut väliltä 1–99.</p>
+        <p>Täytä kaikki kentät ja paina “Luo SQL-MON” luodaksesi uuden SQL-MONin.</p>
+        <p>Vimma, Sisu ja Kesto kuvastavat suomalaisia perusarvoja. Jos et ymmärrä termejä olet ns. "Out of Luck".</p>
+    </div>
+    <form class="creation-form" action="/create_mon" method="post">
         {% for message in get_flashed_messages() %}
           <p>{{ message }}</p>
         {% endfor %}
-        <p> Nimi tekstinä ja muut kentät numeroina pliis.</p>
         <label for="mon_name">Nimi:</label>
         <input type="text" id="mon_name" name="mon_name" maxlength="8" pattern="[a-zA-Z0-9]+" required><br />
         <!-- <input type="text" id="onlyletters" name="onlyletters" pattern="[a-zA-Z0-9]+" title="Only letters"> -->
@@ -31,7 +35,7 @@
     
         <button type="submit">Luo SQL-MON</button>
     </form>
-    <p><a href="/frontpage">Palaa käyttäjäsivullesi</a></p>
+    <p class="creation-return"><a href="/frontpage">Palaa käyttäjäsivullesi</a></p>
   </main>
 </body>
 

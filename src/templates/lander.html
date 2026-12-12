@@ -14,21 +14,23 @@
     />
     <h1>Tervetuloa SQL-MONIN ihmeelliseen maailmaan!!</h1>
     <p><a href="/registration">Jos olet uusi käyttäjä, voit luoda tunnuksen tästä.</a></p>
-    <p>Kirjaudu sisään.... jos uskallat. (Mallikäyttäjä on "Mikko" salasanalla "4") </p>
     {% for message in get_flashed_messages() %}
       <p>{{ message }}</p>
     {% endfor %}
-    <form action="/login" method="post">
-      <p>
-      Tunnus: <br />
-      <input type="text" name="username" />
-      </p>
-      <p>
-      Salasana: <br />
-      <input type="password" name="password" />
-      </p>
-      <p><input type="submit" value="Kirjaudu" />
-    </form>
+    <div class="lander-login-layout">
+      <form class="lander-login-form" action="/login" method="post">
+        <p>
+        Tunnus: <br />
+        <input type="text" name="username" />
+        </p>
+        <p>
+        Salasana: <br />
+        <input type="password" name="password" />
+        </p>
+        <p><input type="submit" value="Kirjaudu" /></p>
+      </form>
+      <p class="instruction-box lander-login-prompt">Kirjaudu sisään.... jos uskallat. (Mallikäyttäjä on "Mikko" salasanalla "4") </p>
+    </div>
   </main>
 
   <footer>

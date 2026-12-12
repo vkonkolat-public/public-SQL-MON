@@ -125,6 +125,7 @@ def create_user():
         return redirect(url_for("registration"))
     return render_template("creation_attempt_succesful.html", message="Tunnus luotu.")
 
+
 ################################################
 #         ROUTES AND FLASK STUFF PRIVATE       #
 ################################################
